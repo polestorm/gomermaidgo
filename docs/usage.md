@@ -117,7 +117,7 @@ go build -tags nopdf,nopng ./cmd/gomermaidgo   # SVG only
 
 ## Command line
 
-Go 1.22 or later.
+Go 1.26 or later. Version v0.1.1, the last release built for Go 1.22, stays available for older Go.
 
 ```sh
 go install github.com/polestorm/gomermaidgo/cmd/gomermaidgo@latest

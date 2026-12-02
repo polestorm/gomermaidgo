@@ -9,6 +9,8 @@ import "github.com/polestorm/gomermaidgo/mermaid"
 svg, err := mermaid.Render(source)
 ```
 
+Requires Go 1.26. Releases up to v0.1.1 were built for Go 1.22 and stay available for older Go.
+
 ## Why gomermaidgo
 
 Compared with two other Go renderers that need no browser, [`mmdg`](https://github.com/bvolpato/mermaid-go-renderer)
