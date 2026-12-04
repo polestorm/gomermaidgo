@@ -2653,16 +2653,14 @@ func (l *layouter) placeLabels(lv *level) []*item {
 		}
 	}
 	labelBox := func(d *item, x, y float64) rect { return rect{x - d.w/2, y - d.h/2, x + d.w/2, y + d.h/2} }
-	hits := func(b rect, own *edgeRoute) bool {
-		for _, o := range obstacles {
+	// hits sprawdza pole etykiety b wobec przeszkód obs i odcinków ss (innych krawędzi).
+	hits := func(b rect, obs []rect, ss []seg) bool {
+		for _, o := range obs {
 			if b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1 {
 				return true
 			}
 		}
-		for _, s := range segs {
-			if s.r == own {
-				continue
-			}
+		for _, s := range ss {
 			x0, x1 := math.Min(s.a.x, s.b.x), math.Max(s.a.x, s.b.x)
 			y0, y1 := math.Min(s.a.y, s.b.y), math.Max(s.a.y, s.b.y)
 			if x0 < b.x1+l.u(2) && b.x0-l.u(2) < x1 && y0 < b.y1+l.u(2) && b.y0-l.u(2) < y1 {
@@ -2671,6 +2669,34 @@ func (l *layouter) placeLabels(lv *level) []*item {
 		}
 		return false
 	}
+	// nearby przesiewa przeszkody i odcinki innych krawędzi niż own do tych, które mogą dotknąć pasa band
+	// (sumy pól etykiety we wszystkich próbowanych położeniach na jednej wysokości). Pas jest poszerzony
+	// z zapasem, więc przesiew niczego nie gubi: hits na przesianych listach daje to samo co na pełnych.
+	// Bez przesiewu duży graf z wieloma etykietami sprawdzał każde położenie wobec wszystkich odcinków
+	// (wejście z fuzzingu: 146 etykiet × ok. 1900 odcinków, sekundy na jeden rysunek).
+	nearby := func(band rect, own *edgeRoute, obs []rect, ss []seg) ([]rect, []seg) {
+		m := l.u(2) + 1
+		band = rect{band.x0 - m, band.y0 - m, band.x1 + m, band.y1 + m}
+		obs = obs[:0]
+		for _, o := range obstacles {
+			if band.x0 < o.x1 && o.x0 < band.x1 && band.y0 < o.y1 && o.y0 < band.y1 {
+				obs = append(obs, o)
+			}
+		}
+		ss = ss[:0]
+		for _, s := range segs {
+			if s.r == own {
+				continue
+			}
+			if math.Min(s.a.x, s.b.x) < band.x1 && band.x0 < math.Max(s.a.x, s.b.x) &&
+				math.Min(s.a.y, s.b.y) < band.y1 && band.y0 < math.Max(s.a.y, s.b.y) {
+				ss = append(ss, s)
+			}
+		}
+		return obs, ss
+	}
+	var nearObs []rect
+	var nearSegs []seg
 	var failed []*item
 	placed := map[*edgeRoute]rect{}
 	// Etykiety stojące w warstwach (jeszcze nie postawione albo bez miejsca) też są przeszkodami.
@@ -2733,15 +2759,23 @@ func (l *layouter) placeLabels(lv *level) []*item {
 					}
 				}
 			}
+			// Etykiety w warstwach nie zmieniają się, dopóki ta etykieta nie stanie: liczymy je raz na odcinek,
+			// a nie przy każdym próbowanym położeniu (wejście z fuzzingu: sekundy na alokacjach).
+			others := inRank(r)
 			for _, y := range ys {
+				nearObs, nearSegs = nearby(rect{lo - d.w/2, y - d.h/2, hi + d.w/2, y + d.h/2}, r, nearObs, nearSegs)
 				for k := 0; !done && float64(k)*l.u(8) <= (hi-lo)/2+0.5; k++ {
 					for _, x := range []float64{c - float64(k)*l.u(8), c + float64(k)*l.u(8)} {
 						x = math.Max(lo, math.Min(hi, x))
 						b := labelBox(d, x, y)
-						bad := hits(b, r)
-						for _, o := range inRank(r) {
-							bad = bad || (b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1)
+						bad := false
+						for _, o := range others {
+							if b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1 {
+								bad = true
+								break
+							}
 						}
+						bad = bad || hits(b, nearObs, nearSegs)
 						if !bad {
 							if y != s.a.y {
 								setJog(r, s.jog, y)

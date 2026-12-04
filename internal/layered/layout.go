@@ -2287,6 +2287,24 @@ func (l *layouter) position(lv *level) (width, height float64) {
 					rowOf[it], indexOf[it] = r, k
 				}
 			}
+			// crowded mówi, czy w warstwie stoją już dwaj sąsiedzi bliżej niż ich odstęp. Warstwa bez
+			// takiej pary może ją dostać tylko przy przesuniętym punkcie, więc try sprawdza wtedy same pary
+			// z przesuniętymi punktami, a nie całą warstwę: długa krawędź ma punkt w tysiącach warstw
+			// (wejście z fuzzingu mermaid.FuzzRender/3581d93732840db8: 10 tys. prób po 2500 warstw).
+			crowded := make([]bool, len(rows))
+			recheck := func(r int) {
+				row := rows[r]
+				crowded[r] = false
+				for k := 0; k+1 < len(row); k++ {
+					if row[k+1].x-row[k].x < sep(row[k], row[k+1])-0.01 {
+						crowded[r] = true
+						return
+					}
+				}
+			}
+			for r := range rows {
+				recheck(r)
+			}
 			pinned := map[*item]bool{} // już wyrównane: nie ustępują miejsca
 			moved := map[*item]bool{}  // przesunięte przez te kroki
 			movable := func(it *item) bool {
@@ -2335,18 +2353,39 @@ func (l *layouter) position(lv *level) (width, height float64) {
 						}
 					}
 				}
-				// Przesunięte krawędzie nie mogą wejść na sąsiadów w swoich warstwach.
+				// Przesunięte krawędzie nie mogą wejść na sąsiadów w swoich warstwach. Warstwa, w której
+				// już stoją zbyt bliscy sąsiedzi (crowded), jest sprawdzana cała, bo przesunięcie mogło ich
+				// rozsunąć; w pozostałych wystarczą pary z przesuniętym punktem.
+				tight := func(r []*item, k int) bool { return at(r[k+1])-at(r[k]) < sep(r[k], r[k+1])-0.01 }
+				checked := map[int]bool{}
 				for it := range moves {
-					r := rows[rowOf[it]]
+					ri := rowOf[it]
+					r := rows[ri]
+					if !crowded[ri] {
+						k := indexOf[it]
+						if (k > 0 && tight(r, k-1)) || (k+1 < len(r) && tight(r, k)) {
+							return false
+						}
+						continue
+					}
+					if checked[ri] {
+						continue
+					}
+					checked[ri] = true
 					for k := 0; k+1 < len(r); k++ {
-						if at(r[k+1])-at(r[k]) < sep(r[k], r[k+1])-0.01 {
+						if tight(r, k) {
 							return false
 						}
 					}
 				}
+				touched := map[int]bool{}
 				for it, x := range moves {
 					it.x = x
 					moved[it] = true
+					touched[rowOf[it]] = true
+				}
+				for ri := range touched {
+					recheck(ri)
 				}
 				for it := range targets {
 					pinned[it] = true
@@ -2457,6 +2496,7 @@ func (l *layouter) position(lv *level) (width, height float64) {
 					if math.Abs(want-v.x) >= 0.5 && (i == 0 || want >= row[i-1].x+sep(row[i-1], v)-0.01) &&
 						(i+1 == len(row) || want <= row[i+1].x-sep(v, row[i+1])+0.01) {
 						v.x = want
+						recheck(rowOf[v])
 					}
 				}
 			}

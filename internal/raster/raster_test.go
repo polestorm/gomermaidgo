@@ -74,3 +74,12 @@ func TestStrokeAndDash(t *testing.T) {
 		t.Errorf("cubic: %v", pts)
 	}
 }
+
+// REQ: PNG-002
+// Krawędź kończąca się na brzegu obrazu nie wychodzi poza niego przez błąd zaokrąglenia (wejście
+// z fuzzingu png.FuzzRender/1042c17ec632ec61: punkt pośredni −3e−17 dawał indeks −1).
+func TestLineRoundingAtEdge(t *testing.T) {
+	c := New(64, 80)
+	c.Fill([][]Point{{{0.20703125, 56.9921875}, {0, 64.671875}, {10, 64.671875}}}, 0, 0, 0, 1)
+	c.Fill([][]Point{{{63.79296875, 56.9921875}, {64, 64.671875}, {54, 64.671875}}}, 0, 0, 0, 1)
+}

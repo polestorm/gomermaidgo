@@ -41,7 +41,7 @@ func (c *Canvas) line(p0, p1 Point) {
 	slope := (p1.X - p0.X) / (p1.Y - p0.Y)
 	x := p0.X
 	if p0.Y < 0 {
-		x -= p0.Y * slope
+		x = math.Min(math.Max(x-p0.Y*slope, 0), limit)
 	}
 	first := int(math.Max(math.Floor(p0.Y), 0))
 	last := int(math.Min(math.Ceil(p1.Y), float64(c.h)))
@@ -49,7 +49,9 @@ func (c *Canvas) line(p0, p1 Point) {
 	for y := first; y < last; y++ {
 		row := c.acc[y*stride : (y+1)*stride]
 		dy := math.Min(float64(y+1), p1.Y) - math.Max(float64(y), p0.Y)
-		next := x + slope*dy
+		// Oba końce leżą w [0, limit], więc i każdy punkt pośredni; błąd zaokrąglenia przy brzegu
+		// (np. −3e−17 przy krawędzi kończącej się na x = 0, wejście z fuzzingu) dawał indeks −1.
+		next := math.Min(math.Max(x+slope*dy, 0), limit)
 		d := dy * dir
 		xa, xb := math.Min(x, next), math.Max(x, next)
 		fa := math.Floor(xa)

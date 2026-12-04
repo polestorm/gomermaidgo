@@ -11,11 +11,15 @@ import (
 
 // Limity chroniące układ przed wejściem, którego nie da się sensownie narysować.
 const (
-	MaxNodes    = 500
-	MaxEdges    = 1000
-	MaxNesting  = 10
-	CodeLimit   = "graph-limit"
-	CodeInvalid = "graph-invalid"
+	MaxNodes   = 500
+	MaxEdges   = 1000
+	MaxNesting = 10
+	// MaxEdgeLength to najdłuższa krawędź w warstwach (dodatkowe znaki linii, FLOW-005). Koszt układu
+	// rośnie z kwadratem długości krawędzi: krawędź z 2500 znaków „=” (wejście z fuzzingu
+	// mermaid.FuzzRender/3581d93732840db8) układała się ponad 10 s.
+	MaxEdgeLength = 64
+	CodeLimit     = "graph-limit"
+	CodeInvalid   = "graph-invalid"
 )
 
 // Direction to kierunek układu.
@@ -265,6 +269,9 @@ func (g *Graph) EnsureNode(id, parent string, shape Shape, line int) (*Node, err
 func (g *Graph) AddEdge(e *Edge) error {
 	if len(g.Edges) >= MaxEdges {
 		return syntax.Errorf(e.Line, CodeLimit, "too many edges (limit %d)", MaxEdges)
+	}
+	if e.MinLen > MaxEdgeLength {
+		return syntax.Errorf(e.Line, CodeLimit, "edge too long: %d ranks (limit %d)", e.MinLen, MaxEdgeLength)
 	}
 	if e.MinLen < 1 {
 		e.MinLen = 1

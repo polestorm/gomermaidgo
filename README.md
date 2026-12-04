@@ -128,6 +128,8 @@ with a line number, never a partial drawing.
 - [`docs/gallery/`](docs/gallery/README.md): pictures with their sources.
 - [`docs/profile.md`](docs/profile.md): supported syntax and its limits.
 - [`docs/benchmarks.md`](docs/benchmarks.md): how the comparison is measured and how to repeat it.
+- [`docs/CHANGELOG.md`](docs/CHANGELOG.md): changes by version.
+- [`docs/test-log.md`](docs/test-log.md): releases, fuzzing campaigns and their results.
 - In Polish: [`docs/provenance.md`](docs/provenance.md)
   (sources and clean-room rules), [`docs/testing.md`](docs/testing.md) (corpus, invariants, comparison with
   reference renderers), [`requirements/`](requirements/) (numbered requirements), [`docs/adr/`](docs/adr/)

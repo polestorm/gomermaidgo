@@ -84,6 +84,13 @@ func TestLimits(t *testing.T) {
 	if _, err := Parse(b.String()); !errors.As(err, &se) || se.Code != graph.CodeLimit {
 		t.Errorf("nesting limit: got %v", err)
 	}
+	long := "flowchart TD\nA " + strings.Repeat("=", graph.MaxEdgeLength+3) + " B"
+	if _, err := Parse(long); !errors.As(err, &se) || se.Code != graph.CodeLimit || se.Line != 2 {
+		t.Errorf("edge length limit: got %v", err)
+	}
+	if _, err := Parse("flowchart TD\nA " + strings.Repeat("=", graph.MaxEdgeLength+2) + " B"); err != nil {
+		t.Errorf("edge at the length limit: %v", err)
+	}
 }
 
 // REQ: FLOW-002 FLOW-007

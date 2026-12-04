@@ -149,7 +149,8 @@ work, FLOW-022), `interpolate`, `flowchart-elk`.
 - text in angle brackets (`<znaczniki>`) stays in the drawing verbatim; Mermaid treats it as an HTML tag and removes it.
   This also applies to state diagrams. The only recognised tag is `<br/>`;
 - entity codes (`#35;`) are not expanded;
-- limits: 500 nodes, 1000 edges, 10 levels of nesting.
+- limits: 500 nodes, 1000 edges, 10 levels of nesting, an edge of up to 64 ranks (`A ===…=== B` with at most
+  66 line characters).
 
 ### Lanes
 
