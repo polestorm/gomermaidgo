@@ -190,6 +190,9 @@ var (
 	dashes   = []string{"", "7 4", "2 3", "9 3 2 3"}
 )
 
+// maxTicks ogranicza liczbę kresek; okrągły krok daje ich zwykle 5–11.
+const maxTicks = 100
+
 // Ticks dobiera okrągły krok podziałki dla zakresu i zwraca jej wartości.
 func Ticks(lo, hi float64) (ticks []float64, step float64) {
 	raw := (hi - lo) / 5
@@ -201,8 +204,14 @@ func Ticks(lo, hi float64) (ticks []float64, step float64) {
 			break
 		}
 	}
-	for v := math.Ceil(lo/step-1e-9) * step; v <= hi+step*1e-9; v += step {
-		ticks = append(ticks, math.Round(v/step)*step+0) // +0 zamienia ujemne zero na zwykłe
+	// Liczymy kreski licznikiem całkowitym, nie dodając krok do wartości: przy wielkich liczbach
+	// krok bywa mniejszy niż odstęp między sąsiednimi float64 i v += step nie posuwało pętli.
+	k0, k1 := math.Ceil(lo/step-1e-9), math.Floor(hi/step+1e-9)
+	if !(step > 0) || math.IsInf(step, 0) || !(k1-k0 >= 0) || k1-k0 > maxTicks {
+		return []float64{lo, hi}, hi - lo
+	}
+	for i := 0.0; i <= k1-k0; i++ {
+		ticks = append(ticks, (k0+i)*step+0) // +0 zamienia ujemne zero na zwykłe
 	}
 	return ticks, step
 }
@@ -357,7 +366,9 @@ func valueRange(c *Chart) (bars int, lo, hi float64) {
 			lo, hi = math.Min(lo, 0), math.Max(hi, 0)
 		}
 		if hi == lo {
-			lo, hi = lo-1, hi+1
+			// Odstęp rośnie z wartością, żeby przy wielkich liczbach zakres był w ogóle rozróżnialny.
+			d := math.Max(1, math.Abs(lo)*1e-6)
+			lo, hi = lo-d, hi+d
 		}
 		_, step := Ticks(lo, hi)
 		lo, hi = math.Floor(lo/step+1e-9)*step, math.Ceil(hi/step-1e-9)*step

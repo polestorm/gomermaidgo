@@ -16,14 +16,22 @@ type Canvas struct {
 	Image *image.RGBA
 	w, h  int
 	acc   []float64 // pola ze znakiem dla bieżącego kształtu, wiersz po wierszu
-	// Zakres wierszy i kolumn dotkniętych przez bieżący kształt.
-	x0, y0, x1, y1 int
+	// Zakres wierszy dotkniętych przez bieżący kształt i w każdym wierszu zakres kolumn. Zakres
+	// osobny dla wiersza, nie wspólny prostokąt: długa ukośna krawędź dotyka w wierszu kilku
+	// pikseli, a prostokąt obejmował cały obraz (wejście z fuzzingu: 1232 krawędzie na obrazie
+	// 40 Mpx malowały się 8 s).
+	y0, y1 int
+	lo, hi []int32
 }
 
 // New tworzy przezroczysty obraz o podanych wymiarach.
 func New(width, height int) *Canvas {
-	return &Canvas{Image: image.NewRGBA(image.Rect(0, 0, width, height)), w: width, h: height,
-		acc: make([]float64, (width+2)*height), x0: width, y0: height}
+	c := &Canvas{Image: image.NewRGBA(image.Rect(0, 0, width, height)), w: width, h: height,
+		acc: make([]float64, (width+2)*height), y0: height, lo: make([]int32, height), hi: make([]int32, height)}
+	for y := range c.lo {
+		c.lo[y] = int32(width + 2)
+	}
+	return c
 }
 
 // line dopisuje do bufora pól odcinek krawędzi wielokąta.
@@ -81,7 +89,7 @@ func (c *Canvas) line(p0, p1 Point) {
 			}
 			row[ib] += d * am
 		}
-		c.x0, c.x1 = min(c.x0, ia), max(c.x1, ib+1)
+		c.lo[y], c.hi[y] = min(c.lo[y], int32(ia)), max(c.hi[y], int32(ib+1))
 		x = next
 	}
 	if first < last {
@@ -102,7 +110,11 @@ func (c *Canvas) Fill(polygons [][]Point, r, g, b, alpha float64) {
 	for y := c.y0; y < c.y1; y++ {
 		row := c.acc[y*stride : (y+1)*stride]
 		sum := 0.0
-		for x := c.x0; x < min(c.x1+1, stride); x++ {
+		// Poza zakresem wiersza bufor jest zerowy, a suma wzdłuż wiersza zamkniętego wielokąta
+		// wraca do zera, więc tam nic się nie maluje.
+		x0, x1 := int(c.lo[y]), int(c.hi[y])
+		c.lo[y], c.hi[y] = int32(stride), 0
+		for x := x0; x < min(x1+1, stride); x++ {
 			sum += row[x]
 			row[x] = 0
 			cover := math.Min(math.Abs(sum), 1)
@@ -118,7 +130,7 @@ func (c *Canvas) Fill(polygons [][]Point, r, g, b, alpha float64) {
 			px[3] = uint8(math.Round(alpha*cover*255 + float64(px[3])*keep))
 		}
 	}
-	c.x0, c.y0, c.x1, c.y1 = c.w, c.h, 0, 0
+	c.y0, c.y1 = c.h, 0
 }
 
 // area to pole wielokąta ze znakiem.

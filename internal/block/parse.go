@@ -249,6 +249,9 @@ func Parse(source string) (*Diagram, error) {
 			if m[2] != "" {
 				g.Span, _ = strconv.Atoi(m[2])
 			}
+			if g.Span < 1 || g.Span > 24 {
+				return nil, syntax.Errorf(line, CodeStatement, "width of block %q must be from 1 to 24 columns", g.ID)
+			}
 			if g.ID != "" {
 				if byID[g.ID] != nil {
 					return nil, syntax.Errorf(line, CodeBlock, "block %q is defined twice", g.ID)

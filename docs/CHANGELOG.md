@@ -21,6 +21,18 @@ Found by the fuzzing campaign of 2026-12-04 on commit `8a3bc4f` (see [test-log.m
 - Straightening long edges checked whole ranks for every moved point; now only the pairs next to moved points
   (same output). `mermaid.FuzzRender/3581d93732840db8`, together with the edge length limit above.
 
+Found by the fuzzing campaign of 2026-12-04 on commit `79edd61`:
+
+- Block diagrams: a block group 0 columns wide (`block:g:0`) panicked with `index out of range [-1]` during layout;
+  group widths are now checked like block widths (1 to 24 columns, error `statement` with the line number).
+  `pdf.FuzzRender/073807303ac6aa34`.
+- XY charts: values so large that the tick step was below the float64 spacing (e.g. one value 5555555555555555.5)
+  made the tick loop run forever while its memory grew. Ticks are now counted with an integer counter (at most 100),
+  and a flat value range is widened in proportion to its magnitude. `mermaid.FuzzRender/8a5e137fd02163f4`.
+- PNG: each shape was filled over the bounding box of all its polygons; now only over the cells each row touches.
+  A 170-byte flowchart with 1232 items on a 40 Mpx image took 8.8 s, now 1.5 s; output unchanged.
+  `png.FuzzRender/a00566bf00d9657d`.
+
 ## v0.1.1 — 2026-11-25
 
 Layout: sideways bypass, centred straight labels, room in bridges for edge tracks.

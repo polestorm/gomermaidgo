@@ -63,6 +63,7 @@ func TestParseErrors(t *testing.T) {
 		"block-beta\ncolumns 0":            {CodeStatement, 2},
 		"block-beta\ncolumns wiele":        {CodeStatement, 2},
 		"block-beta\na:99":                 {CodeStatement, 2},
+		"block-beta\nblock:g:0\nend":       {CodeStatement, 2}, // fuzzing: zerowa szerokość grupy
 		"block-beta\na\na":                 {CodeBlock, 3},
 		"block-beta\na\nend":               {CodeBlock, 3},
 		"block-beta\nblock:g\na":           {CodeBlock, 2},

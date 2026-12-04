@@ -81,6 +81,24 @@ func TestTicks(t *testing.T) {
 	}
 }
 
+// Przy wielkich wartościach krok podziałki bywa mniejszy niż odstęp między sąsiednimi float64;
+// pętla dodająca krok do wartości stała wtedy w miejscu (wejście z fuzzingu).
+func TestTicksHugeValues(t *testing.T) {
+	for _, r := range [][2]float64{{5555555555555555, 5555555555555556}, {5555555555555554.5, 5555555555555556.5}, {1e300, 1e300 * 1.0000000001}} {
+		ticks, _ := Ticks(r[0], r[1])
+		if len(ticks) == 0 || len(ticks) > maxTicks+1 {
+			t.Errorf("ticks %v–%v: %d values", r[0], r[1], len(ticks))
+		}
+	}
+	c, err := Parse("xychart\nline[5555555555555555.5555555555555550]")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, lo, hi := valueRange(c); !(lo < hi) {
+		t.Errorf("flat range not widened: %v–%v", lo, hi)
+	}
+}
+
 // REQ: XY-003 XY-004
 // Słupki stoją na osi zera i sięgają wartości, serie słupków obok siebie, linie różnią się
 // kreskowaniem, legenda ma nazwy serii, a każda kategoria ma podpis.

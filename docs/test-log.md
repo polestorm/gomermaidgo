@@ -50,3 +50,33 @@ All three are fixed after `8a3bc4f` (see [CHANGELOG.md](CHANGELOG.md)); with the
 Queued at 14:59 behind another project's campaign (expected start about 18:48): `mermaid`, `pdf` and `png`
 `FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours per fuzzer). Job built with
 `fuzzboard/mkjob.sh`; its fuzz cache starts from the 15,581 inputs found by the `8a3bc4f` campaign.
+
+### 2026-12-04, `79edd61`, M5 Pro
+
+The queued campaign above. Mac mini M5 Pro (15 cores, darwin/arm64), go1.26.6, job from `fuzzboard/mkjob.sh`
+(coverage instrumentation confirmed: `gathering baseline coverage`). Three fuzzers at once, 4 processes each, planned
+6 h wall-clock each. Every fuzzer stopped on a failure well before its plan.
+
+| Fuzzer | From–to (CET) | Wall-clock | Processes | Core hours | Execs | New inputs | Result |
+|---|---|---|---|---|---|---|---|
+| `mermaid.FuzzRender` | 18:48–19:27 | 38 min 50 s | 4 | 2.6 | 130,440,498 | 287 | "fuzzing process hung or terminated unexpectedly: exit status 2" (`8a5e137fd02163f4`) |
+| `pdf.FuzzRender` | 18:48–20:29 | 1 h 40 min | 4 | 6.7 | 187,006,225 | 1,087 | panic `index out of range [-1]` in `internal/block/layout.go:72` (`073807303ac6aa34`) |
+| `png.FuzzRender` | 18:48–20:37 | 1 h 49 min | 4 | 7.3 | 100,508,800 | 2,027 | "fuzzing process hung or terminated unexpectedly: exit status 2" (`a00566bf00d9657d`) |
+
+Total: 4.1 h wall-clock, 16.5 core hours, 417,955,523 execs, 3 failures. The failing inputs are in
+`{mermaid,pdf,png}/testdata/fuzz/FuzzRender/` as regression tests; reproduced on 2026-12-04 on the owner's Mac
+(go1.26.6) with `go test -run=FuzzRender/<file>`:
+
+- `mermaid` `8a5e137fd02163f4` (`xychart` with one line value 5555555555555555.5…, 46 bytes): never ends; after
+  15 s it held 6.2 GB resident memory. The flat value range was widened by ±1, the tick step became 0.5, which is
+  below the float64 spacing at that magnitude, so `v += step` never advanced and the tick list grew without bound.
+- `pdf` `073807303ac6aa34` (`block:0:0`, a block group 0 columns wide, 20 bytes): panics at once.
+- `png` `a00566bf00d9657d` (flowchart of `&` chains, 1232 scene items on a 5572 × 7226 image, 170 bytes): passes
+  in 8.8 s with 686 MB maximum resident set; time, not memory. Each shape was filled over the bounding box of all
+  its polygons, so every long edge scanned a large part of the 40 Mpx image. Under fuzzing, four processes sharing
+  the machine, it passed the fuzzer's 10 s limit for one input.
+
+All three are fixed after `79edd61` (see [CHANGELOG.md](CHANGELOG.md)); with the fixes the `mermaid` input passes
+in 0.25 s (the whole test binary), the `pdf` input is a `statement` error and the `png` input takes 1.5 s (686 MB, the image itself). PNG
+output for the test corpus (123 files, scales 1 and 2) is byte-identical before and after the rasterizer change.
+The fuzzing count starts again from the fixing commit.

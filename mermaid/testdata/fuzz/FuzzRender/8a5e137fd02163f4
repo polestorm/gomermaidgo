@@ -1,0 +1,2 @@
+go test fuzz v1
+string("xychart\nline[5555555555555555.5555555555555550]")
