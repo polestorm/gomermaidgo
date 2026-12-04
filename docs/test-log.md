@@ -80,3 +80,9 @@ All three are fixed after `79edd61` (see [CHANGELOG.md](CHANGELOG.md)); with the
 in 0.25 s (the whole test binary), the `pdf` input is a `statement` error and the `png` input takes 1.5 s (686 MB, the image itself). PNG
 output for the test corpus (123 files, scales 1 and 2) is byte-identical before and after the rasterizer change.
 The fuzzing count starts again from the fixing commit.
+
+### 2026-12-04, `286d0a3`, M5 Pro (queued)
+
+Queued at 21:53, fourth in the queue (expected start about 07:40 on 2026-12-05): `mermaid`, `pdf` and `png`
+`FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours per fuzzer). Job built with
+`fuzzboard/mkjob.sh`; its fuzz cache is the one carried over from the `79edd61` campaign (18,983 files).
