@@ -20,6 +20,7 @@ czas zegarowy na NAS-ie, który jest wolniejszy od Maca.
 |---|---|---|---|---|
 | 2026-11-26 (w kolejce) | 599ab96 | StormSyn | `mermaid` 8 h, `pdf` 4 h, `png` 4 h, po kolei | nie wystartowała (w katalogu zadania brak `run.log`, stan 2026-12-04) |
 | 2026-12-04 | 8a3bc4f | M5 Pro | trzy cele naraz, po 4 procesy, plan 6 h każdy; 6,7 h zegarowo, 26,9 h rdzenia | trzy błędy: panika w `png`, dwa wejścia ponad 10 s w `pdf` i `mermaid` |
+| 2026-12-04 (w kolejce) | 79edd61 | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | czeka na koniec kampanii gohighlightgo (ok. 18:48) |
 
 Od 2026-12-04 kampanie, wydania i przebiegi korpusów zapisuje dziennik [test-log.md](test-log.md) (po angielsku);
 ta tabela zostaje jako streszczenie.

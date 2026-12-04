@@ -44,3 +44,9 @@ Total: 6.7 h wall-clock, 26.9 core hours, 685,597,977 execs, 3 failures. The thr
 
 All three are fixed after `8a3bc4f` (see [CHANGELOG.md](CHANGELOG.md)); with the fixes they take 0.05 s, 0.44 s and
 0.00 s (the last is now a `graph-limit` error). The fuzzing count starts again from the fixing commit.
+
+### 2026-12-04, `79edd61`, M5 Pro (queued)
+
+Queued at 14:59 behind another project's campaign (expected start about 18:48): `mermaid`, `pdf` and `png`
+`FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours per fuzzer). Job built with
+`fuzzboard/mkjob.sh`; its fuzz cache starts from the 15,581 inputs found by the `8a3bc4f` campaign.
