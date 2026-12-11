@@ -178,16 +178,18 @@ func (l *layouter) draw(n *Node, x, y float64) {
 				prev := l.size(kids[i-1])
 				by += prev.down + math.Max(l.v+cb.up, 2*r)
 			}
+			// Gałąź węższa od najszerszej stoi pośrodku, a tor dochodzi do niej z obu stron.
+			cx := x + 2*r + math.Round((inner-cb.w)/2)
 			if i == 0 {
-				l.path(move(x, y), lineTo(x+2*r, y))
-				l.draw(c, x+2*r, y)
-				l.path(move(x+2*r+cb.w, y), lineTo(x+b.w, y))
+				l.path(move(x, y), lineTo(cx, y))
+				l.draw(c, cx, y)
+				l.path(move(cx+cb.w, y), lineTo(x+b.w, y))
 				continue
 			}
 			// Zejście z toru, gałąź i powrót na tor.
-			l.path(move(x, y), arc(x, y, x+r, y+r, true), lineTo(x+r, by-r), arc(x+r, by-r, x+2*r, by, false))
-			l.draw(c, x+2*r, by)
-			l.path(move(x+2*r+cb.w, by), lineTo(x+2*r+inner, by), arc(x+2*r+inner, by, x+3*r+inner, by-r, true),
+			l.path(move(x, y), arc(x, y, x+r, y+r, true), lineTo(x+r, by-r), arc(x+r, by-r, x+2*r, by, false), lineTo(cx, by))
+			l.draw(c, cx, by)
+			l.path(move(cx+cb.w, by), lineTo(x+2*r+inner, by), arc(x+2*r+inner, by, x+3*r+inner, by-r, true),
 				lineTo(x+3*r+inner, y+r), arc(x+3*r+inner, y+r, x+4*r+inner, y, false))
 		}
 	case OneOrMore, ZeroOrMore:

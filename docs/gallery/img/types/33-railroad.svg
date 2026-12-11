@@ -11,9 +11,9 @@
 <path d="M196.03 77 L212.03 77" fill="none"/>
 <rect x="212.03" y="62" width="53.35" height="30" rx="2" fill="#eef2f7"/>
 <path d="M265.38 77 L281.38 77" fill="none"/>
-<path d="M281.38 77 L301.38 77" fill="none"/>
-<path d="M301.38 77 L420.95 77" fill="none"/>
-<path d="M281.38 77 C286.91 77 291.38 81.48 291.38 87 L291.38 94 C291.38 99.52 295.86 104 301.38 104" fill="none"/>
+<path d="M281.38 77 L351.38 77" fill="none"/>
+<path d="M351.38 77 L420.95 77" fill="none"/>
+<path d="M281.38 77 C286.91 77 291.38 81.48 291.38 87 L291.38 94 C291.38 99.52 295.86 104 301.38 104 L301.38 104" fill="none"/>
 <rect x="301.38" y="89" width="28.45" height="30" rx="15" fill="#ffffff"/>
 <path d="M329.83 104 L345.83 104" fill="none"/>
 <rect x="345.83" y="89" width="55.13" height="30" rx="2" fill="#eef2f7"/>
@@ -27,12 +27,12 @@
 <path d="M28 184 L48 184" fill="none"/>
 <rect x="48" y="169" width="46.23" height="30" rx="15" fill="#ffffff"/>
 <path d="M94.23 184 L114.23 184" fill="none"/>
-<path d="M28 184 C33.52 184 38 188.48 38 194 L38 216 C38 221.52 42.48 226 48 226" fill="none"/>
-<rect x="48" y="211" width="43.55" height="30" rx="15" fill="#ffffff"/>
-<path d="M91.55 226 L94.23 226 C99.75 226 104.23 221.52 104.23 216 L104.23 194 C104.23 188.48 108.7 184 114.23 184" fill="none"/>
-<path d="M28 184 C33.52 184 38 188.48 38 194 L38 258 C38 263.52 42.48 268 48 268" fill="none"/>
-<rect x="48" y="253" width="33.77" height="30" rx="15" fill="#ffffff"/>
-<path d="M81.77 268 L94.23 268 C99.75 268 104.23 263.52 104.23 258 L104.23 194 C104.23 188.48 108.7 184 114.23 184" fill="none"/>
+<path d="M28 184 C33.52 184 38 188.48 38 194 L38 216 C38 221.52 42.48 226 48 226 L49 226" fill="none"/>
+<rect x="49" y="211" width="43.55" height="30" rx="15" fill="#ffffff"/>
+<path d="M92.55 226 L94.23 226 C99.75 226 104.23 221.52 104.23 216 L104.23 194 C104.23 188.48 108.7 184 114.23 184" fill="none"/>
+<path d="M28 184 C33.52 184 38 188.48 38 194 L38 258 C38 263.52 42.48 268 48 268 L54 268" fill="none"/>
+<rect x="54" y="253" width="33.77" height="30" rx="15" fill="#ffffff"/>
+<path d="M87.77 268 L94.23 268 C99.75 268 104.23 263.52 104.23 258 L104.23 194 C104.23 188.48 108.7 184 114.23 184" fill="none"/>
 <path d="M114.23 184 L129.23 184" fill="none"/>
 <circle cx="134.23" cy="184" r="5" fill="#ffffff"/>
 </g>
@@ -69,8 +69,8 @@
 <text x="0" y="158.6" font-weight="bold" fill="#1b1f24">kind</text>
 <g fill="#1b1f24" text-anchor="middle">
 <text x="71.11" y="189.6">PR</text>
-<text x="69.77" y="231.6">WI</text>
-<text x="64.89" y="273.6">F</text>
+<text x="70.77" y="231.6">WI</text>
+<text x="70.89" y="273.6">F</text>
 </g>
 <text x="0" y="322.6" font-weight="bold" fill="#1b1f24">list</text>
 <g fill="#1b1f24" text-anchor="middle">

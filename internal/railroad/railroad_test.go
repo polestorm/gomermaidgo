@@ -1,6 +1,7 @@
 package railroad
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -127,5 +128,28 @@ func TestLayout(t *testing.T) {
 	b := sc.Bounds()
 	if b.Width() <= 0 || b.Height() <= 0 || strings.Contains(string(sc.SVG()), "NaN") {
 		t.Errorf("bounds %+v", b)
+	}
+}
+
+// REQ: RAIL-005
+func TestChoiceBranchesCentered(t *testing.T) {
+	d, err := Parse("railroad-ebnf-beta\nr = \"PR\" | \"IN\" | \"F\" | dluga_nazwa ;")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sc := Layout(d, Options{Measure: font.ApproxTextWidth, FontSize: 16})
+	var centers []float64
+	for _, it := range sc.Items {
+		if it.Role == "railroad-terminal" || it.Role == "railroad-nonterminal" {
+			centers = append(centers, it.X+it.W/2)
+		}
+	}
+	if len(centers) != 4 {
+		t.Fatalf("boxes: %d", len(centers))
+	}
+	for _, c := range centers[1:] {
+		if math.Abs(c-centers[0]) > 1 {
+			t.Errorf("branch centres differ: %v", centers)
+		}
 	}
 }

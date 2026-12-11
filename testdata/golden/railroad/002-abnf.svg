@@ -12,9 +12,9 @@
 <path d="M259.12 77 L275.12 77" fill="none"/>
 <rect x="275.12" y="62" width="62.25" height="30" rx="2" fill="#eef2f7"/>
 <path d="M337.37 77 L353.37 77" fill="none"/>
-<path d="M353.37 77 L373.37 77" fill="none"/>
-<path d="M373.37 77 L523.19 77" fill="none"/>
-<path d="M353.37 77 C358.89 77 363.37 81.48 363.37 87 L363.37 94 C363.37 99.52 367.84 104 373.37 104" fill="none"/>
+<path d="M353.37 77 L438.37 77" fill="none"/>
+<path d="M438.37 77 L523.19 77" fill="none"/>
+<path d="M353.37 77 C358.89 77 363.37 81.48 363.37 87 L363.37 94 C363.37 99.52 367.84 104 373.37 104 L373.37 104" fill="none"/>
 <rect x="373.37" y="89" width="33.77" height="30" rx="15" fill="#ffffff"/>
 <path d="M407.14 104 L423.14 104" fill="none"/>
 <rect x="423.14" y="89" width="80.05" height="30" rx="2" fill="#eef2f7"/>
@@ -83,9 +83,9 @@
 <polygon points="251.45,535.75 261.45,530.75 261.45,540.75" fill="#3b4754" stroke="#3b4754" stroke-width="1"/>
 <g stroke="#3b4754" stroke-width="1.5">
 <path d="M305.79 508.75 L325.79 508.75" fill="none"/>
-<path d="M28 508.75 C33.52 508.75 38 513.23 38 518.75 L38 569 C38 574.52 42.48 579 48 579" fill="none"/>
-<rect x="48" y="564" width="59.57" height="30" rx="15" fill="#ffffff"/>
-<path d="M107.57 579 L305.79 579 C311.31 579 315.79 574.52 315.79 569 L315.79 518.75 C315.79 513.23 320.27 508.75 325.79 508.75" fill="none"/>
+<path d="M28 508.75 C33.52 508.75 38 513.23 38 518.75 L38 569 C38 574.52 42.48 579 48 579 L147 579" fill="none"/>
+<rect x="147" y="564" width="59.57" height="30" rx="15" fill="#ffffff"/>
+<path d="M206.57 579 L305.79 579 C311.31 579 315.79 574.52 315.79 569 L315.79 518.75 C315.79 513.23 320.27 508.75 325.79 508.75" fill="none"/>
 <path d="M325.79 508.75 L340.79 508.75" fill="none"/>
 <circle cx="345.79" cy="508.75" r="5" fill="#ffffff"/>
 </g>
@@ -126,7 +126,7 @@
 <text x="256.45" y="514.35">cyfra</text>
 </g>
 <text x="256.45" y="552.42" text-anchor="middle" font-size="13" fill="#55657a">2×</text>
-<text x="77.79" y="584.6" text-anchor="middle" fill="#1b1f24">teraz</text>
+<text x="176.79" y="584.6" text-anchor="middle" fill="#1b1f24">teraz</text>
 <text x="0" y="633.6" font-weight="bold" fill="#1b1f24">cyfra</text>
 <text x="71.57" y="664.6" text-anchor="middle" fill="#1b1f24">%x30-39</text>
 </svg>

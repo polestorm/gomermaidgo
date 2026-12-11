@@ -8,6 +8,8 @@
 - A flowchart edge may be at most 64 ranks long (`A ===…=== B` with up to 66 line characters, FLOW-011); a longer
   edge is an error with the code `graph-limit` and the line number. Laying out an edge thousands of ranks long took
   tens of seconds.
+- Railroad diagrams: a choice branch narrower than the widest one is centred, with the track running to it from both
+  sides (RAIL-005); before, it stood at the left edge.
 
 ### Fixed
 
