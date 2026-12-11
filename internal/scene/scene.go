@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Kind to rodzaj kształtu.
@@ -262,8 +263,40 @@ func num(v float64) string {
 
 var escaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;")
 
-// Escape zabezpiecza tekst do wstawienia w treść i atrybuty XML.
-func Escape(s string) string { return escaper.Replace(s) }
+// Escape zabezpiecza tekst do wstawienia w treść i atrybuty XML. Znaki, których XML 1.0 nie dopuszcza
+// wcale (sterujące C0 poza tabulacją i końcami wiersza, U+FFFE, U+FFFF) oraz bajty spoza UTF-8 zamienia
+// na U+FFFD: dokument zostaje poprawny, a w miejscu znaku widać, że coś tam było (wejście z fuzzingu:
+// "\b" w JSON węzła diagramu przypadków użycia dawało U+0008 w tekście).
+func Escape(s string) string { return escaper.Replace(xmlChars(s)) }
+
+// xmlChars zwraca s bez znaków niedozwolonych w XML 1.0, zamienionych na U+FFFD.
+func xmlChars(s string) string {
+	bad := func(r rune, size int) bool {
+		return r < 0x20 && r != '\t' && r != '\n' && r != '\r' || r == 0xFFFE || r == 0xFFFF || r == utf8.RuneError && size == 1
+	}
+	clean := true
+	for i := 0; i < len(s); {
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if bad(r, size) {
+			clean = false
+			break
+		}
+		i += size
+	}
+	if clean {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if bad(r, size) {
+			r = utf8.RuneError
+		}
+		b.WriteRune(r)
+		i += size
+	}
+	return b.String()
+}
 
 func attr(b *strings.Builder, name, value string) {
 	if value == "" {
@@ -429,17 +462,25 @@ func (s *Scene) Ordered() (items []Item, holes []Box) {
 // Cut mówi, czy element trzeba przyciąć otworami: linia bez wypełnienia z warstwy pod podkładami,
 // która zachodzi na któryś otwór. Wypełnień nie przycina się, bo podpis ma stać na ich kolorze.
 func Cut(it Item, holes []Box) bool {
+	return len(Touching(it, holes, 0, nil)) > 0
+}
+
+// Touching dopisuje do dst otwory, którymi trzeba przyciąć element (jak w Cut), z zapasem margin
+// ponad grubość linii. Przycięcie otworem, który elementu nie dotyka, niczego nie zmienia, a
+// przycinanie każdej linii wszystkimi otworami rosło z kwadratem liczby podpisów (wejście
+// z fuzzingu: 716 linii × 704 podpisy, 45 MB treści strony PDF).
+func Touching(it Item, holes []Box, margin float64, dst []Box) []Box {
 	if it.Layer >= LayerLabelBackground || it.Kind == Text || it.Fill != "" && it.Fill != "none" {
-		return false
+		return dst
 	}
 	b := it.Bounds()
-	w := it.StrokeWidth
+	w := it.StrokeWidth + margin
 	for _, h := range holes {
 		if b.X0-w < h.X1 && h.X0 < b.X1+w && b.Y0-w < h.Y1 && h.Y0 < b.Y1+w {
-			return true
+			dst = append(dst, h)
 		}
 	}
-	return false
+	return dst
 }
 
 // SVG zapisuje scenę jako samodzielny dokument SVG 1.1 złożony wyłącznie z elementów

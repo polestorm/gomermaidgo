@@ -366,13 +366,14 @@ func write(sc *scene.Scene, data bridge.Fonts) ([]byte, error) {
 		w.item(scene.Item{Kind: scene.Rect, X: x0, Y: y0, W: width, H: height, Fill: sc.Background}, sc.FontSize, fonts)
 	}
 	items, holes := sc.Ordered()
+	var touching []scene.Box
 	for _, it := range items {
-		if scene.Cut(it, holes) {
+		if touching = scene.Touching(it, holes, 0, touching[:0]); len(touching) > 0 {
 			// Linia pod podpisami przy przezroczystym tle: przycięcie do obrysu rysunku bez pól
-			// podpisów, obiegniętych w przeciwną stronę (reguła nonzero).
+			// podpisów, które linii dotykają, obiegniętych w przeciwną stronę (reguła nonzero).
 			w.op("q")
 			w.op("%s %s %s %s re", num(x0), num(y0), num(width), num(height))
-			for _, o := range holes {
+			for _, o := range touching {
 				w.op("%s %s m %s %s l %s %s l %s %s l h", num(o.X0), num(o.Y0), num(o.X0), num(o.Y1), num(o.X1), num(o.Y1), num(o.X1), num(o.Y0))
 			}
 			w.op("W n")

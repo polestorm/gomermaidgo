@@ -2631,6 +2631,9 @@ func (l *layouter) placeLabels(lv *level) []*item {
 		a, b       routePoint
 		horizontal bool
 		jog        int // numer odcinka z zakrętem (dla części poziomej), −1 dla pozostałych
+		// Prostokąt odcinka liczony raz: math.Min i math.Max w pętlach sprawdzających zajmowały
+		// większość czasu rozmieszczania etykiet.
+		x0, y0, x1, y1 float64
 	}
 	var segs []seg
 	for _, r := range lv.routes {
@@ -2639,7 +2642,9 @@ func (l *layouter) placeLabels(lv *level) []*item {
 	rebuild := func() {
 		segs = segs[:0]
 		for _, r := range lv.routes {
-			l.routeSegs(r, func(a, b routePoint, horizontal bool, jog int) { segs = append(segs, seg{r, a, b, horizontal, jog}) })
+			l.routeSegs(r, func(a, b routePoint, horizontal bool, jog int) {
+				segs = append(segs, seg{r, a, b, horizontal, jog, math.Min(a.x, b.x), math.Min(a.y, b.y), math.Max(a.x, b.x), math.Max(a.y, b.y)})
+			})
 		}
 	}
 	rebuild()
@@ -2660,10 +2665,9 @@ func (l *layouter) placeLabels(lv *level) []*item {
 				return true
 			}
 		}
+		m := l.u(2)
 		for _, s := range ss {
-			x0, x1 := math.Min(s.a.x, s.b.x), math.Max(s.a.x, s.b.x)
-			y0, y1 := math.Min(s.a.y, s.b.y), math.Max(s.a.y, s.b.y)
-			if x0 < b.x1+l.u(2) && b.x0-l.u(2) < x1 && y0 < b.y1+l.u(2) && b.y0-l.u(2) < y1 {
+			if s.x0 < b.x1+m && b.x0-m < s.x1 && s.y0 < b.y1+m && b.y0-m < s.y1 {
 				return true
 			}
 		}
@@ -2674,29 +2678,38 @@ func (l *layouter) placeLabels(lv *level) []*item {
 	// z zapasem, więc przesiew niczego nie gubi: hits na przesianych listach daje to samo co na pełnych.
 	// Bez przesiewu duży graf z wieloma etykietami sprawdzał każde położenie wobec wszystkich odcinków
 	// (wejście z fuzzingu: 146 etykiet × ok. 1900 odcinków, sekundy na jeden rysunek).
-	nearby := func(band rect, own *edgeRoute, obs []rect, ss []seg) ([]rect, []seg) {
+	nearby := func(band rect, own *edgeRoute, allObs []rect, allSegs []seg, obs []rect, ss []seg) ([]rect, []seg) {
 		m := l.u(2) + 1
 		band = rect{band.x0 - m, band.y0 - m, band.x1 + m, band.y1 + m}
 		obs = obs[:0]
-		for _, o := range obstacles {
+		for _, o := range allObs {
 			if band.x0 < o.x1 && o.x0 < band.x1 && band.y0 < o.y1 && o.y0 < band.y1 {
 				obs = append(obs, o)
 			}
 		}
 		ss = ss[:0]
-		for _, s := range segs {
+		for _, s := range allSegs {
 			if s.r == own {
 				continue
 			}
-			if math.Min(s.a.x, s.b.x) < band.x1 && band.x0 < math.Max(s.a.x, s.b.x) &&
-				math.Min(s.a.y, s.b.y) < band.y1 && band.y0 < math.Max(s.a.y, s.b.y) {
+			if s.x0 < band.x1 && band.x0 < s.x1 && s.y0 < band.y1 && band.y0 < s.y1 {
 				ss = append(ss, s)
 			}
 		}
 		return obs, ss
 	}
-	var nearObs []rect
-	var nearSegs []seg
+	var nearObs, wideObs, others, wideOthers []rect
+	var nearSegs, wideSegs []seg
+	// inBand przesiewa pola etykiet do tych, które zachodzą na pas band (sprawdzenie ścisłe, bez zapasu).
+	inBand := func(band rect, all, out []rect) []rect {
+		out = out[:0]
+		for _, o := range all {
+			if band.x0 < o.x1 && o.x0 < band.x1 && band.y0 < o.y1 && o.y0 < band.y1 {
+				out = append(out, o)
+			}
+		}
+		return out
+	}
 	var failed []*item
 	placed := map[*edgeRoute]rect{}
 	// Etykiety stojące w warstwach (jeszcze nie postawione albo bez miejsca) też są przeszkodami.
@@ -2761,9 +2774,17 @@ func (l *layouter) placeLabels(lv *level) []*item {
 			}
 			// Etykiety w warstwach nie zmieniają się, dopóki ta etykieta nie stanie: liczymy je raz na odcinek,
 			// a nie przy każdym próbowanym położeniu (wejście z fuzzingu: sekundy na alokacjach).
-			others := inRank(r)
+			// Przesiew dwustopniowy: raz na odcinek dla pasa obejmującego wszystkie próbowane wysokości,
+			// potem na każdej wysokości z tej krótszej listy. Bez niego każde położenie sprawdzało
+			// wszystkie etykiety, a każda wysokość przeglądała wszystkie odcinki (wejście z fuzzingu:
+			// 300 bajtów grafu z setkami etykiet, ok. 6 s).
+			wide := rect{lo - d.w/2, ys[0] - d.h/2, hi + d.w/2, ys[len(ys)-1] + d.h/2}
+			wideOthers = inBand(wide, inRank(r), wideOthers)
+			wideObs, wideSegs = nearby(wide, r, obstacles, segs, wideObs, wideSegs)
 			for _, y := range ys {
-				nearObs, nearSegs = nearby(rect{lo - d.w/2, y - d.h/2, hi + d.w/2, y + d.h/2}, r, nearObs, nearSegs)
+				band := rect{lo - d.w/2, y - d.h/2, hi + d.w/2, y + d.h/2}
+				others = inBand(band, wideOthers, others)
+				nearObs, nearSegs = nearby(band, r, wideObs, wideSegs, nearObs, nearSegs)
 				for k := 0; !done && float64(k)*l.u(8) <= (hi-lo)/2+0.5; k++ {
 					for _, x := range []float64{c - float64(k)*l.u(8), c + float64(k)*l.u(8)} {
 						x = math.Max(lo, math.Min(hi, x))

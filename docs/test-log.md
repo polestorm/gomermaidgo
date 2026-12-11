@@ -86,3 +86,33 @@ The fuzzing count starts again from the fixing commit.
 Queued at 21:53, fourth in the queue (expected start about 07:40 on 2026-12-05): `mermaid`, `pdf` and `png`
 `FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours per fuzzer). Job built with
 `fuzzboard/mkjob.sh`; its fuzz cache is the one carried over from the `79edd61` campaign (18,983 files).
+
+### 2026-12-05, `286d0a3`, M5 Pro
+
+The queued campaign above. Mac mini M5 Pro (15 cores, darwin/arm64), go1.26.6, job from `fuzzboard/mkjob.sh`
+(coverage instrumentation confirmed: `gathering baseline coverage`), fuzz cache carried over from `79edd61`. Three
+fuzzers at once, 4 processes each, planned 6 h wall-clock each (24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Wall-clock | Processes | Core hours | Execs | New inputs | Result |
+|---|---|---|---|---|---|---|---|
+| `pdf.FuzzRender` | 07:41–08:21 | 40 min | 4 | 2.7 | 65,627,780 | 310 | "fuzzing process hung or terminated unexpectedly: exit status 2" (`1bec578d18db0a08`) |
+| `mermaid.FuzzRender` | 07:41–09:10 | 1 h 29 min | 4 | 5.9 | 324,845,673 | 399 | SVG not well-formed: `illegal character code U+0008` (`94000e40a1c9218d`) |
+| `png.FuzzRender` | 07:41–13:41 | 6 h 0 min | 4 | 24.0 | 538,735,659 | 1,556 | no failure |
+
+Total: 6.0 h wall-clock, 32.6 core hours, 929,209,112 execs, 2 failures. `png.FuzzRender` completed its 24 core hours
+on `286d0a3`. The failing inputs are in `{pdf,mermaid}/testdata/fuzz/FuzzRender/` as regression tests; reproduced
+on 2026-12-11 on the owner's Mac (go1.26.6) with `go test -run=FuzzRender/<file>`:
+
+- `pdf` `1bec578d18db0a08` (`graph` of `&` chains, 300 bytes, 24 nodes and 719 edges, 704 of them labelled; within
+  the FLOW-011 limits): passes in 5.8 s with 269 MB maximum resident set; time, not memory. The test renders it
+  twice (SVG and PDF). Two costs grew with the square of the label count: label placement checked every candidate
+  position against every other label, and the PDF clipped each of the 716 lines under labels with all 704 label
+  boxes (504,000 subpaths, 45 MB of page content before compression).
+- `mermaid` `94000e40a1c9218d` (`usecase` with `json 0@{"":"\b"}`, 26 bytes): the JSON escape `\b` put U+0008 in
+  the drawing text, and the SVG writer copied it into the document, where XML 1.0 does not allow it.
+
+Both are fixed after `286d0a3` (see [CHANGELOG.md](CHANGELOG.md)); with the fixes the `pdf` input passes in 2.7 s
+(137 MB) and the `mermaid` input in 0.3 s (the whole test binary). On the test corpus (123 files) the SVG golden
+files and the PNG output (scales 1 and 2) are byte-identical before and after. The PDF bytes change for 50 files
+(fewer clip subpaths); rendered with macOS `sips` before and after, all 50 give identical images. The `pdf` input's
+PDF fell from 11.6 MB to 4.1 MB. The fuzzing count starts again from the fixing commit for all three fuzzers.

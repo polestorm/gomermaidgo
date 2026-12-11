@@ -33,6 +33,17 @@ Found by the fuzzing campaign of 2026-12-04 on commit `79edd61`:
   A 170-byte flowchart with 1232 items on a 40 Mpx image took 8.8 s, now 1.5 s; output unchanged.
   `png.FuzzRender/a00566bf00d9657d`.
 
+Found by the fuzzing campaign of 2026-12-05 on commit `286d0a3`:
+
+- SVG: characters that XML 1.0 does not allow (C0 controls other than tab and line ends, U+FFFE, U+FFFF) and bytes
+  that are not UTF-8 are written as U+FFFD, so the document stays well-formed; a `\b` in the JSON of a use case
+  node gave U+0008. `mermaid.FuzzRender/94000e40a1c9218d`.
+- Graphs with hundreds of edge labels: label placement now filters other labels, boxes and lines once per segment
+  and then per height, and PDF and PNG clip a line only with the label boxes it touches, not all of them. A 300-byte
+  graph with 704 labelled edges took 5.8 s for SVG and PDF together, now 2.7 s; its PDF fell from 11.6 MB to 4.1 MB
+  (page content before compression from 45 MB to 19 MB). SVG and PNG output unchanged; PDF drawing unchanged (fewer clip subpaths).
+  `pdf.FuzzRender/1bec578d18db0a08`.
+
 ## v0.1.1 — 2026-11-25
 
 Layout: sideways bypass, centred straight labels, room in bridges for edge tracks.

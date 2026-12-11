@@ -323,11 +323,15 @@ func draw(sc *scene.Scene, data bridge.Fonts, scale float64) (*image.RGBA, error
 		p.item(scene.Item{Kind: scene.Rect, X: x0, Y: y0, W: width, H: height, Fill: sc.Background}, sc.FontSize, fonts)
 	}
 	items, holes := sc.Ordered()
+	var touching []scene.Box
 	for _, it := range items {
 		if !scene.Cut(it, holes) {
 			p.item(it, sc.FontSize, fonts)
 			continue
 		}
+		// Odtwarzamy tylko otwory przy linii, z zapasem dwóch pikseli na wygładzanie krawędzi: dalszy
+		// otwór nie dostaje od niej żadnego piksela, więc pominięcie go nie zmienia obrazu.
+		touching = scene.Touching(it, holes, 2/scale, touching[:0])
 		// Linia pod podpisami przy przezroczystym tle: piksele pól podpisów wracają do stanu sprzed niej.
 		img := p.c.Image
 		type patch struct {
@@ -335,7 +339,7 @@ func draw(sc *scene.Scene, data bridge.Fonts, scale float64) (*image.RGBA, error
 			pix []uint8
 		}
 		var saved []patch
-		for _, o := range holes {
+		for _, o := range touching {
 			r := image.Rect(int(math.Round((o.X0-x0)*scale)), int(math.Round((o.Y0-y0)*scale)),
 				int(math.Round((o.X1-x0)*scale)), int(math.Round((o.Y1-y0)*scale))).Intersect(img.Bounds())
 			if r.Empty() {

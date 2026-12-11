@@ -1,0 +1,2 @@
+go test fuzz v1
+string("usecase\njson 0@{\"\":\"\\b\"}")
