@@ -123,3 +123,12 @@ Started at 17:13 on the Mac mini M6 (12 cores, 6 performance and 6 efficiency, d
 `mermaid`, `pdf` and `png` `FuzzRender` at once, 2 processes each (the station's limit of 6), 12 h wall-clock each
 (24 core hours per fuzzer), expected end 05:13 on 2026-12-12. Job built with `fuzzboard/mkjob.sh`; coverage
 instrumentation confirmed; fuzz cache carried over from the `286d0a3` campaign (21,249 files).
+
+### 2026-12-11, `612bd90`, M5 Pro (running)
+
+Started at 20:45 on the Mac mini M5 Pro (15 cores, darwin/arm64), which stood idle: `mermaid`, `pdf` and `png`
+`FuzzRender` at once, 4 processes each (the station's limit of 12), 6 h wall-clock each (24 core hours per
+fuzzer), expected end 02:45 on 2026-12-12. `612bd90` follows the owner's review of the nine diagram types added
+in stage 16 (railroad branch centring, edge labels on their line, one turn into spread ports), so it changes
+library code after `ef6f02d`; the `ef6f02d` campaign on M6 runs on. Job built with `fuzzboard/mkjob.sh`; coverage
+instrumentation confirmed; fuzz cache copied from the running `ef6f02d` campaign (22,122 files).
