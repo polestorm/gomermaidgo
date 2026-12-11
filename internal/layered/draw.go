@@ -797,6 +797,9 @@ func (l *layouter) routes(lv *level) []*edgeRoute {
 		for first.upperCont != nil {
 			first = first.upperCont
 		}
+		if !e.flat {
+			l.alignEndRuns(pts, first.sideExit == 0, e.sideEntry == 0)
+		}
 		r.side = first.sideExit != 0
 		r.sideIn = e.sideEntry != 0
 		last := len(pts) - 1
@@ -837,6 +840,60 @@ func (l *layouter) routes(lv *level) []*edgeRoute {
 		routes = append(routes, r)
 	}
 	return routes
+}
+
+// alignEndRuns usuwa drobny uskok tuż przy polu: gdy ostatni (albo pierwszy) odcinek wzdłuż osi
+// warstw biegnie obok punktu zaczepienia, który rozsunięcie zaczepów odsunęło od środka pola, a przed
+// nim krawędź i tak skręca, ten odcinek przesuwa się w oś zaczepu. Krawędź skręca wtedy raz zamiast
+// dwóch razy. Przesuwa się tylko odcinek złożony z punktów ruchomych (przejścia przez ramkę i punkty
+// pośrednie) w ich zakresie, bez mijania innego przejścia przez tę samą ramkę.
+func (l *layouter) alignEndRuns(pts []routePoint, top, bottom bool) {
+	n := len(pts)
+	if n < 4 {
+		return
+	}
+	try := func(end, near, step int) {
+		px, rx := pts[end].x, pts[near].x
+		if d := math.Abs(px - rx); d < straightTolerance || d >= l.u(16) {
+			return
+		}
+		k := near
+		for k+step != end && k+step >= 0 && k+step < n && pts[k+step].x == rx {
+			k += step
+		}
+		if k+step < 0 || k+step >= n || pts[k+step].x == rx {
+			return // przed odcinkiem nie ma skrętu: przesunięcie nie usunęłoby załamania
+		}
+		lo, hi := math.Min(px, rx)-l.u(6), math.Max(px, rx)+l.u(6)
+		for m := near; ; m += step {
+			b, free := l.free[pts[m]]
+			if !free || px < b[0] || px > b[1] {
+				return
+			}
+			if l.frameCross[pts[m]] {
+				for q := range l.frameCross {
+					if math.Abs(q.y-pts[m].y) < 0.5 && q.x != rx && q.x > lo && q.x < hi {
+						return
+					}
+				}
+			}
+			if m == k {
+				break
+			}
+		}
+		for m := near; ; m += step {
+			pts[m].x = px
+			if m == k {
+				break
+			}
+		}
+	}
+	if bottom {
+		try(n-1, n-2, -1)
+	}
+	if top {
+		try(0, 1, 1)
+	}
 }
 
 // tone zwraca kolory węzła w trybie kolorowym: kolor mówi, czym węzeł jest w procesie.
@@ -1850,7 +1907,21 @@ func (l *layouter) drawEdge(route *edgeRoute) {
 		if route.labelAt != nil {
 			l.drawLabel(e.label.text, route.labelAt.x, route.labelAt.y)
 		} else {
-			l.drawLabel(e.label.text, e.label.x+e.label.textShift, e.label.y)
+			// Etykieta stoi na linii, tak jak ją narysowano: punkt pośredni mógł zostać wyprostowany
+			// o zaokrąglenie, a przesunięcie poniżej progu prostego odcinka nie jest widoczne jako
+			// odsunięcie od sąsiada, za to jako etykieta obok linii.
+			x, shift := e.label.x, e.label.textShift
+			if math.Abs(shift) < straightTolerance {
+				shift = 0
+			}
+			for i := 0; i+1 < len(pts); i++ {
+				a, b := pts[i], pts[i+1]
+				if a.x == b.x && math.Abs(a.x-x) < straightTolerance && (a.y-e.label.y)*(b.y-e.label.y) <= 0 {
+					x = a.x
+					break
+				}
+			}
+			l.drawLabel(e.label.text, x+shift, e.label.y)
 		}
 	}
 }

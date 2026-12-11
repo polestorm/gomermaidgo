@@ -10,6 +10,11 @@
   tens of seconds.
 - Railroad diagrams: a choice branch narrower than the widest one is centred, with the track running to it from both
   sides (RAIL-005); before, it stood at the left edge.
+- Graph layouts: an edge label standing in its own rank is centred on the line as drawn; before, it could sit up to
+  a few pixels beside it, because the line was straightened after the label was placed (LAY-028; usecase include and
+  extend, flowchart edge labels).
+- Graph layouts: an edge entering a frame towards a node with several spread attachment points runs straight to its
+  attachment point, so it turns once instead of twice (LAY-028; actors into a use case boundary).
 
 ### Fixed
 

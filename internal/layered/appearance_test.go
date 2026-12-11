@@ -1095,3 +1095,45 @@ func TestSingleOutgoingEdgeLeavesCentre(t *testing.T) {
 		}
 	}
 }
+
+// REQ: LAY-028
+// Krawędź od aktora do przypadku użycia w granicy systemu, który ma dwa rozsunięte zaczepy, skręca
+// raz: odcinek za ramką biegnie w osi zaczepu, a nie w osi środka pola z drugim uskokiem przy grocie.
+func TestEdgeIntoFrameMeetsSpreadPort(t *testing.T) {
+	sc := natural(t, "usecase/004-business-default-direction.mmd")
+	for _, e := range byRole(sc, "edge") {
+		arcs := 0
+		for _, sg := range e.Segments {
+			if sg.Cmd == 'C' {
+				arcs++
+			}
+		}
+		// Jeden skręt to dwa łuki (w bok i z powrotem w kierunek krawędzi); w tym rysunku nie ma mostków.
+		if e.Dash == "" && arcs > 2 {
+			t.Errorf("edge ending at %v has %d arcs, want at most 2 (one turn)", e.Segments[len(e.Segments)-1].To, arcs)
+		}
+	}
+}
+
+// REQ: LAY-028
+// Etykiety include i extend w kierunku LR stoją środkiem na swojej linii.
+func TestLabelOnDrawnLine(t *testing.T) {
+	sc := natural(t, "usecase/001-boundary.mmd")
+	labels := byRole(sc, "edge-label-background")
+	if len(labels) != 2 {
+		t.Fatalf("labels: %d", len(labels))
+	}
+	for _, lb := range labels {
+		cx, cy := lb.X+lb.W/2, lb.Y+lb.H/2
+		best := math.Inf(1)
+		for _, s := range straights(sc) {
+			if math.Abs(s.a.Y-s.b.Y) > 0.01 || cx < math.Min(s.a.X, s.b.X) || cx > math.Max(s.a.X, s.b.X) {
+				continue
+			}
+			best = math.Min(best, math.Abs(s.a.Y-cy))
+		}
+		if best > 0.5 {
+			t.Errorf("label at (%.1f, %.1f) is %.1f px off its line", cx, cy, best)
+		}
+	}
+}

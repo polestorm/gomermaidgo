@@ -15,7 +15,7 @@
 <rect x="154.13" y="510" width="54.24" height="20"/>
 <rect x="177.08" y="182" width="69.34" height="40"/>
 <rect x="336.62" y="196" width="126.26" height="20"/>
-<rect x="236.58" y="716" width="166.34" height="40"/>
+<rect x="237.08" y="716" width="166.34" height="40"/>
 </g>
 <g fill="#3b4754">
 <polygon points="181.25,562 175.25,550 187.25,550"/>
@@ -71,7 +71,7 @@
 <text x="211.75" y="197.6">Uses</text>
 <text x="211.75" y="217.6">[HTTPS]</text>
 <text x="399.75" y="211.6">Reviews records</text>
-<text x="319.75" y="731.6">Exchanges batch data</text>
-<text x="319.75" y="751.6">[API]</text>
+<text x="320.25" y="731.6">Exchanges batch data</text>
+<text x="320.25" y="751.6">[API]</text>
 </g>
 </svg>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="349.75" height="854" viewBox="-11.88 -12 349.75 854" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
-<defs><clipPath id="label-holes-be6fa2e8"><path d="M-11.88 -12 L337.88 -12 L337.88 842 L-11.88 842 M8.13 190 L8.13 210 L250.02 210 L250.02 190 M52.38 424 L52.38 444 L143.05 444 L143.05 424 M81.3 704 L81.3 724 L270.7 724 L270.7 704 M135.98 646 L135.98 666 L216.02 666 L216.02 646"/></clipPath></defs>
+<defs><clipPath id="label-holes-41a23824"><path d="M-11.88 -12 L337.88 -12 L337.88 842 L-11.88 842 M8.13 190 L8.13 210 L250.02 210 L250.02 190 M52.38 424 L52.38 444 L143.05 444 L143.05 424 M81.3 704 L81.3 724 L270.7 724 L270.7 704 M135.36 646 L135.36 666 L215.39 666 L215.39 646"/></clipPath></defs>
 <g fill="none" stroke="#8a94a3" stroke-width="1">
-<g clip-path="url(#label-holes-be6fa2e8)">
+<g clip-path="url(#label-holes-41a23824)">
 <rect x="0.13" y="184" width="325.75" height="430" rx="4"/>
 <rect x="44.38" y="418" width="261.5" height="172" rx="4"/>
 <rect x="73.3" y="698" width="205.39" height="132" rx="4"/>
@@ -9,16 +9,16 @@
 </g>
 <g fill="none" stroke="#3b4754" stroke-width="1.5">
 <path d="M105.13 282 L105.13 317.6"/>
-<g clip-path="url(#label-holes-be6fa2e8)">
+<g clip-path="url(#label-holes-41a23824)">
 <path d="M105.13 370 L105.13 386 C105.13 390.4 108.73 394 113.13 394 L167.38 394 C171.78 394 175.38 397.6 175.38 402 L175.38 463.6"/>
 </g>
 <path d="M134 44 L134 83.6"/>
 <path d="M134 136 L134 175.6"/>
-<g clip-path="url(#label-holes-be6fa2e8)">
+<g clip-path="url(#label-holes-41a23824)">
 <path d="M175.38 566 L175.38 743.6"/>
 </g>
 </g>
-<g clip-path="url(#label-holes-be6fa2e8)">
+<g clip-path="url(#label-holes-41a23824)">
 <path d="M226 52.4 L226 152.56 C226 156.65 222.65 160 218.56 160 L218.56 160 C214.47 160 211.13 163.35 211.13 167.44 L211.13 418" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
 </g>
 <g fill="#3b4754">
@@ -53,6 +53,6 @@
 <text x="175.38" y="524.6">Ocena skuteczności</text>
 <text x="176" y="719.6">Zamknięcie i archiwizacja</text>
 <text x="176" y="793.6">Archiwum</text>
-<text x="176" y="661.6">skuteczne</text>
+<text x="175.38" y="661.6">skuteczne</text>
 </g>
 </svg>

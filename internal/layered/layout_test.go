@@ -17,6 +17,7 @@ import (
 	"github.com/polestorm/gomermaidgo/internal/requirement"
 	"github.com/polestorm/gomermaidgo/internal/scene"
 	"github.com/polestorm/gomermaidgo/internal/state"
+	"github.com/polestorm/gomermaidgo/internal/usecase"
 )
 
 func parse(t *testing.T, path string) *graph.Graph {
@@ -34,6 +35,8 @@ func parse(t *testing.T, path string) *graph.Graph {
 		g, err = class.Parse(string(src))
 	} else if strings.Contains(path, "/requirement/") {
 		g, err = requirement.Parse(string(src))
+	} else if strings.Contains(path, "/usecase/") {
+		g, err = usecase.Parse(string(src))
 	} else if strings.Contains(path, "/c4/") {
 		g, err = c4.Parse(string(src))
 	} else {
