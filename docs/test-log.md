@@ -116,3 +116,10 @@ Both are fixed after `286d0a3` (see [CHANGELOG.md](CHANGELOG.md)); with the fixe
 files and the PNG output (scales 1 and 2) are byte-identical before and after. The PDF bytes change for 50 files
 (fewer clip subpaths); rendered with macOS `sips` before and after, all 50 give identical images. The `pdf` input's
 PDF fell from 11.6 MB to 4.1 MB. The fuzzing count starts again from the fixing commit for all three fuzzers.
+
+### 2026-12-11, `ef6f02d`, M6 (running)
+
+Started at 17:13 on the Mac mini M6 (12 cores, 6 performance and 6 efficiency, darwin/arm64), which stood idle:
+`mermaid`, `pdf` and `png` `FuzzRender` at once, 2 processes each (the station's limit of 6), 12 h wall-clock each
+(24 core hours per fuzzer), expected end 05:13 on 2026-12-12. Job built with `fuzzboard/mkjob.sh`; coverage
+instrumentation confirmed; fuzz cache carried over from the `286d0a3` campaign (21,249 files).
