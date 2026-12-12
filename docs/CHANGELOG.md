@@ -28,6 +28,9 @@ Found by the fuzzing campaign of 2026-12-12 on commit `3fa032c` (see [test-log.m
   labelled edge; it now uses one flat list, with the same result. A flowchart with 961 labelled edges went from
   3.0 s to 1.9 s. The 260-byte input that timed out (about 500 labelled edges) gains only about 5 % and still takes
   4.7 s for SVG and PDF together; its time is spread over the whole layout. `pdf.FuzzRender/a0104dbed017c616`.
+- `pdf.FuzzRender` no longer lays the graph out a second time through `mermaid.Render` just to compare errors: SVG
+  and PDF come from the same scene, so it compares with `mermaid.Check` as `mermaid.FuzzRender` does. The input
+  above now takes 2.5 s instead of 4.7 s.
 
 Found by the fuzzing campaigns of 2026-12-11 on commits `ef6f02d` and `612bd90` (see [test-log.md](test-log.md)):
 

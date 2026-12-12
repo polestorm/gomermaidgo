@@ -316,7 +316,11 @@ func TestColors(t *testing.T) {
 }
 
 // REQ: PDF-001
-// Dowolne źródło, które daje SVG, daje też PDF, bez paniki.
+// Dowolne źródło, które daje SVG, daje też PDF, bez paniki. SVG i PDF powstają z tej samej sceny
+// (bridge.Build to build z mermaid.Render, a zapis SVG nie zwraca błędu), więc zgodność błędów
+// sprawdza mermaid.Check jak w mermaid.FuzzRender: drugi pełny układ tylko dla porównania błędów
+// podwajał czas wejścia, a wielkie grafy przekraczały przez to 10 s, po których fuzzer uznaje
+// wejście za zawieszone.
 func FuzzRender(f *testing.F) {
 	files, _ := filepath.Glob("../testdata/corpus/*/*.mmd")
 	for _, p := range files {
@@ -324,10 +328,10 @@ func FuzzRender(f *testing.F) {
 		f.Add(string(b))
 	}
 	f.Fuzz(func(t *testing.T, src string) {
-		_, svgErr := mermaid.Render(src)
+		checkErr := mermaid.Check(src)
 		doc, err := Render(src)
-		if (svgErr == nil) != (err == nil) {
-			t.Fatalf("SVG error %v, PDF error %v", svgErr, err)
+		if err != nil && checkErr == nil {
+			t.Fatalf("Check accepted a source that PDF rejects: %v", err)
 		}
 		if err == nil && !bytes.HasSuffix(doc, []byte("%%EOF\n")) {
 			t.Fatal("incomplete PDF")
