@@ -132,3 +132,55 @@ fuzzer), expected end 02:45 on 2026-12-12. `612bd90` follows the owner's review 
 in stage 16 (railroad branch centring, edge labels on their line, one turn into spread ports), so it changes
 library code after `ef6f02d`; the `ef6f02d` campaign on M6 runs on. Job built with `fuzzboard/mkjob.sh`; coverage
 instrumentation confirmed; fuzz cache copied from the running `ef6f02d` campaign (22,122 files).
+
+### 2026-12-11, `ef6f02d`, M6
+
+Mac mini M6 (12 cores, 6 performance and 6 efficiency, darwin/arm64), 2026-12-11 17:13 to 2026-12-12 05:13 CET, three
+fuzzers at once, 2 processes each:
+
+| Fuzzer | From–to (CET) | Wall-clock | Processes | Core hours | Execs | New inputs | Result |
+|---|---|---|---|---|---|---|---|
+| `pdf.FuzzRender` | 17:13–18:31 | 1 h 18 min | 2 | 2.6 | 75,678,985 | 248 | "fuzzing process hung or terminated unexpectedly: exit status 2", worker "deadlocked!" (`79497ff53067db6a`) |
+| `mermaid.FuzzRender` | 17:13–22:30 | 5 h 17 min | 2 | 10.6 | 732,138,918 | 489 | same message (`eb918bfc1a1d71e3`) |
+| `png.FuzzRender` | 17:13–05:13 | 12 h 0 min | 2 | 24.0 | 697,574,181 | 675 | no failure |
+
+Total: 12.0 h wall-clock, 37.2 core hours, 1,505,391,084 execs, 2 failures.
+
+### 2026-12-11, `612bd90`, M5 Pro
+
+Mac mini M5 Pro (15 cores, darwin/arm64), 2026-12-11 20:45 to 2026-12-12 02:45 CET, three fuzzers at once, 4 processes
+each:
+
+| Fuzzer | From–to (CET) | Wall-clock | Processes | Core hours | Execs | New inputs | Result |
+|---|---|---|---|---|---|---|---|
+| `pdf.FuzzRender` | 20:45–20:59 | 13 min | 4 | 0.9 | 19,056,195 | 81 | "fuzzing process hung or terminated unexpectedly: exit status 2", worker "deadlocked!" (`d89a7c07ef670360`) |
+| `mermaid.FuzzRender` | 20:45–02:45 | 6 h 0 min | 4 | 24.0 | 1,371,339,129 | 623 | no failure |
+| `png.FuzzRender` | 20:45–02:45 | 6 h 0 min | 4 | 24.0 | 445,775,998 | 481 | no failure |
+
+Total: 6.0 h wall-clock, 48.9 core hours, 1,836,171,322 execs, 1 failure.
+
+All three failures are inputs that ran longer than the fuzzing worker's limit of about 10 s on a busy station; none
+is a panic or a wrong output. The inputs are in `{pdf,mermaid}/testdata/fuzz/FuzzRender/` as regression tests;
+reproduced on 2026-12-12 on the owner's Mac (go1.26.6), one run each with the compiled test binary,
+`-test.run=FuzzRender/<file>` (the `pdf` test renders SVG and PDF, so it lays the graph out twice):
+
+| Input | Source | Before (`6ba621d`) | After |
+|---|---|---|---|
+| `pdf` `d89a7c07ef670360` | `graph`, 260 bytes, `&` chains with 490 labelled edges | 7.9 s, 79 MB | 4.4 s, 77 MB |
+| `pdf` `79497ff53067db6a` | the same graph shape, 260 bytes | 6.7 s, 57 MB | 3.8 s, 56 MB |
+| `mermaid` `eb918bfc1a1d71e3` | `flowchart`, 2.9 KB, `&` chains and a node id thousands of characters long | 6.0 s, 20 MB | 0.6 s, 19 MB |
+| `pdf` `1bec578d18db0a08` (earlier campaign) | | 2.4 s | 2.0 s |
+
+The time went to edge-label placement (LAY-031) and to finding line crossings. A label tried every position along its
+horizontal segment, 8 px apart, against every nearby line and label; a very wide node gave a segment with tens of
+thousands of positions. The search now turns the obstacles into intervals of blocked positions and jumps over them;
+every position it keeps still passes the same exact test, so the result is the same. Segments are indexed by height,
+horizontal parts of other edges are listed once instead of read from maps on every test, and the crossing search
+looks only at lines within reach.
+
+Checking the outputs before and after on the 8,260 inputs of the `mermaid` fuzz cache from the `612bd90` campaign
+showed one input whose drawing changed from run to run already before the change (about one run in five):
+aligning the middle branch of a fan pushed neighbours in the order of a Go map. The targets are now taken in a fixed
+order; after the fix all 8,260 inputs give the same SVG three times in a row (`TestLayoutIsDeterministic` keeps the
+input). The SVG golden files of the test corpus are byte-identical before and after. The fuzzing count starts again
+from the fixing commit for all three fuzzers.

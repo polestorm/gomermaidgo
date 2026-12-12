@@ -18,6 +18,18 @@
 
 ### Fixed
 
+- Graph layouts: the same source could give a different drawing from run to run (about one run in five for some
+  graphs). Aligning the middle branch of a fan pushed neighbours aside in the order of a Go map; the targets are now
+  handled in a fixed order. Found while comparing outputs before and after the fixes below on 8,260 fuzzing inputs.
+
+Found by the fuzzing campaigns of 2026-12-11 on commits `ef6f02d` and `612bd90` (see [test-log.md](test-log.md)):
+
+- Edge labels in large graphs: the label search tried every position along a horizontal segment against every
+  nearby line, which took seconds for graphs with hundreds of labels or a very wide node. It now jumps over blocked
+  intervals, with the same result; a 2.9 KB flowchart went from 6.0 s to 0.6 s and a 260-byte graph with 490 labels
+  from 7.9 s to 4.4 s (SVG and PDF together). Line crossings are found among nearby lines only.
+  `pdf.FuzzRender/d89a7c07ef670360`, `pdf.FuzzRender/79497ff53067db6a`, `mermaid.FuzzRender/eb918bfc1a1d71e3`.
+
 Found by the fuzzing campaign of 2026-12-04 on commit `8a3bc4f` (see [test-log.md](test-log.md)):
 
 - PNG: a glyph edge ending exactly on the image border could panic with `index out of range [-1]` (a rounding

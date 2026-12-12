@@ -1,7 +1,9 @@
 package layered
 
 import (
+	"cmp"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -1521,6 +1523,20 @@ func (l *layouter) findHops(routes []*edgeRoute) {
 		}
 	}
 	h, corner := l.u(6), l.u(8)
+	// Odcinki wzdłuż osi posortowane po x: odcinek poprzeczny przegląda tylko te w swoim zasięgu, a nie
+	// wszystkie (wejście z fuzzingu: tysiące odcinków, kwadrat ich liczby). Kolejność dopisywania
+	// mostków nie ma znaczenia, bo thin je sortuje. Odcinki z x równym NaN (nieporównywalne) są
+	// sprawdzane zawsze, jak dotąd.
+	var odd []along
+	sorted := runs[:0:0]
+	for _, v := range runs {
+		if v.x != v.x {
+			odd = append(odd, v)
+		} else {
+			sorted = append(sorted, v)
+		}
+	}
+	sort.SliceStable(sorted, func(i, k int) bool { return sorted[i].x < sorted[k].x })
 	for _, r := range routes {
 		for i := 0; i+1 < len(r.pts); i++ {
 			mid, ok := r.track[i]
@@ -1528,16 +1544,30 @@ func (l *layouter) findHops(routes []*edgeRoute) {
 				continue
 			}
 			lo, hi := math.Min(r.pts[i].x, r.pts[i+1].x), math.Max(r.pts[i].x, r.pts[i+1].x)
-			for _, v := range runs {
+			check := func(v along) {
 				// Mostek potrzebuje miejsca: z dala od narożników obu krawędzi.
 				if v.r == r || v.x < lo+corner+h || v.x > hi-corner-h || mid < v.y0+corner+h || mid > v.y1-corner-h {
-					continue
+					return
 				}
 				if r.order > v.r.order {
 					r.hops[i] = append(r.hops[i], v.x)
 				} else {
 					v.r.runHops[v.key] = append(v.r.runHops[v.key], mid)
 				}
+			}
+			from := lo + corner + h
+			if from != from {
+				// Zasięg nieporównywalny: jak dotąd, każdy odcinek.
+				for _, v := range sorted {
+					check(v)
+				}
+			} else {
+				for k := sort.Search(len(sorted), func(k int) bool { return sorted[k].x >= from }); k < len(sorted) && !(sorted[k].x > hi-corner-h); k++ {
+					check(sorted[k])
+				}
+			}
+			for _, v := range odd {
+				check(v)
 			}
 		}
 	}
@@ -2500,6 +2530,33 @@ func (l *layouter) jogLimit(r *edgeRoute, i int) float64 {
 // a nową wysokością nie leży odcinek poziomy innej krawędzi zachodzący na ten w poziomie (kolejność
 // odcinków, więc i przecięcia, zostają).
 func (l *layouter) jogFits(lv *level, r *edgeRoute, i int, y float64) bool {
+	return l.jogFitsAmong(lv, r, i, y, nil)
+}
+
+// trackSeg to część pozioma odcinka z zakrętem innej krawędzi: wysokość i zasięg w osi x.
+type trackSeg struct {
+	r      *edgeRoute
+	t      float64
+	x0, x1 float64
+}
+
+// trackSegs zbiera części poziome wszystkich krawędzi poziomu, które bierze pod uwagę jogFits.
+func trackSegs(lv *level, out []trackSeg) []trackSeg {
+	out = out[:0]
+	for _, o := range lv.routes {
+		for k, t := range o.track {
+			if k+1 >= len(o.pts) || o.flat || (k == 0 && o.side) {
+				continue
+			}
+			out = append(out, trackSeg{o, t, math.Min(o.pts[k].x, o.pts[k+1].x), math.Max(o.pts[k].x, o.pts[k+1].x)})
+		}
+	}
+	return out
+}
+
+// jogFitsAmong to jogFits z gotową listą części poziomych (trackSegs); nil: lista z map tras, jak w
+// jogFits. Lista policzona raz oszczędza przeglądania map przy każdej próbowanej wysokości.
+func (l *layouter) jogFitsAmong(lv *level, r *edgeRoute, i int, y float64, tracks []trackSeg) bool {
 	a, b := r.pts[i], r.pts[i+1]
 	x0, x1 := math.Min(a.x, b.x), math.Max(a.x, b.x)
 	now := r.track[i]
@@ -2548,6 +2605,17 @@ func (l *layouter) jogFits(lv *level, r *edgeRoute, i int, y float64) bool {
 		}
 	}
 	lo, hi := math.Min(now, y), math.Max(now, y)
+	blocks := func(ox0, ox1, t float64) bool {
+		return ox1 >= x0 && ox0 <= x1 && t >= lo-l.u(4) && t <= hi+l.u(4) && math.Abs(t-now) > 0.01
+	}
+	if tracks != nil {
+		for _, o := range tracks {
+			if o.r != r && blocks(o.x0, o.x1, o.t) {
+				return false
+			}
+		}
+		return true
+	}
 	for _, o := range lv.routes {
 		if o == r {
 			continue
@@ -2556,8 +2624,7 @@ func (l *layouter) jogFits(lv *level, r *edgeRoute, i int, y float64) bool {
 			if k+1 >= len(o.pts) || o.flat || (k == 0 && o.side) {
 				continue
 			}
-			ox0, ox1 := math.Min(o.pts[k].x, o.pts[k+1].x), math.Max(o.pts[k].x, o.pts[k+1].x)
-			if ox1 >= x0 && ox0 <= x1 && t >= lo-l.u(4) && t <= hi+l.u(4) && math.Abs(t-now) > 0.01 {
+			if blocks(math.Min(o.pts[k].x, o.pts[k+1].x), math.Max(o.pts[k].x, o.pts[k+1].x), t) {
 				return false
 			}
 		}
@@ -2710,6 +2777,68 @@ func (l *layouter) placeLabels(lv *level) []*item {
 	for _, r := range lv.routes {
 		r.labelAt, r.labelJog = nil, -1
 	}
+	// Indeks odcinków w pasach osi y: odcinek trafia do każdego pasa, przez który biegnie. Zapytanie
+	// o prostokąt zwraca odcinki z pasów, które ten prostokąt przecina (nadzbiór; dokładny przesiew
+	// robi nearby). Bez indeksu każdy odcinek każdej etykiety przeglądał wszystkie odcinki rysunku
+	// (wejście z fuzzingu: 490 etykiet, 14 000 odcinków).
+	var buckets [][]int32
+	var seen []int32
+	var bucketY0, bucketH float64
+	visit := int32(0)
+	bucketOf := func(y float64) int {
+		b := (y - bucketY0) / bucketH
+		if !(b > 0) {
+			return 0
+		}
+		if b >= float64(len(buckets)-1) {
+			return len(buckets) - 1
+		}
+		return int(b)
+	}
+	index := func() {
+		lo, hi := math.Inf(1), math.Inf(-1)
+		for _, s := range segs {
+			lo, hi = math.Min(lo, s.y0), math.Max(hi, s.y1)
+		}
+		n := 1
+		if hi > lo {
+			n = int(math.Min(4096, math.Max(1, math.Ceil((hi-lo)/l.u(64)))))
+		}
+		bucketY0, bucketH = lo, (hi-lo)/float64(n)
+		if !(bucketH > 0) {
+			bucketY0, bucketH = 0, 1
+		}
+		if cap(buckets) < n {
+			buckets = make([][]int32, n)
+		}
+		buckets = buckets[:n]
+		for i := range buckets {
+			buckets[i] = buckets[i][:0]
+		}
+		for i, s := range segs {
+			for b := bucketOf(s.y0); b <= bucketOf(s.y1); b++ {
+				buckets[b] = append(buckets[b], int32(i))
+			}
+		}
+		seen = make([]int32, len(segs))
+		visit = 0
+	}
+	// segsNear zwraca odcinki, które mogą przecinać pas y0..y1.
+	segsNear := func(y0, y1 float64, out []seg) []seg {
+		out = out[:0]
+		visit++
+		for b := bucketOf(y0); b <= bucketOf(y1); b++ {
+			for _, i := range buckets[b] {
+				if seen[i] != visit {
+					seen[i] = visit
+					out = append(out, segs[i])
+				}
+			}
+		}
+		return out
+	}
+	var candSegs []seg
+	var tracks []trackSeg
 	rebuild := func() {
 		segs = segs[:0]
 		for _, r := range lv.routes {
@@ -2717,6 +2846,8 @@ func (l *layouter) placeLabels(lv *level) []*item {
 				segs = append(segs, seg{r, a, b, horizontal, jog, math.Min(a.x, b.x), math.Min(a.y, b.y), math.Max(a.x, b.x), math.Max(a.y, b.y)})
 			})
 		}
+		index()
+		tracks = trackSegs(lv, tracks)
 	}
 	rebuild()
 	type rect struct{ x0, y0, x1, y1 float64 }
@@ -2729,24 +2860,11 @@ func (l *layouter) placeLabels(lv *level) []*item {
 		}
 	}
 	labelBox := func(d *item, x, y float64) rect { return rect{x - d.w/2, y - d.h/2, x + d.w/2, y + d.h/2} }
-	// hits sprawdza pole etykiety b wobec przeszkód obs i odcinków ss (innych krawędzi).
-	hits := func(b rect, obs []rect, ss []seg) bool {
-		for _, o := range obs {
-			if b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1 {
-				return true
-			}
-		}
-		m := l.u(2)
-		for _, s := range ss {
-			if s.x0 < b.x1+m && b.x0-m < s.x1 && s.y0 < b.y1+m && b.y0-m < s.y1 {
-				return true
-			}
-		}
-		return false
-	}
+	// Pole etykiety jest zajęte, gdy zachodzi na pole, inną etykietę albo (z marginesem u(2)) na odcinek
+	// innej krawędzi; sprawdza to mark niżej.
 	// nearby przesiewa przeszkody i odcinki innych krawędzi niż own do tych, które mogą dotknąć pasa band
 	// (sumy pól etykiety we wszystkich próbowanych położeniach na jednej wysokości). Pas jest poszerzony
-	// z zapasem, więc przesiew niczego nie gubi: hits na przesianych listach daje to samo co na pełnych.
+	// z zapasem, więc przesiew niczego nie gubi: sprawdzenie na przesianych listach daje to samo co na pełnych.
 	// Bez przesiewu duży graf z wieloma etykietami sprawdzał każde położenie wobec wszystkich odcinków
 	// (wejście z fuzzingu: 146 etykiet × ok. 1900 odcinków, sekundy na jeden rysunek).
 	nearby := func(band rect, own *edgeRoute, allObs []rect, allSegs []seg, obs []rect, ss []seg) ([]rect, []seg) {
@@ -2771,6 +2889,13 @@ func (l *layouter) placeLabels(lv *level) []*item {
 	}
 	var nearObs, wideObs, others, wideOthers []rect
 	var nearSegs, wideSegs []seg
+	type blocker struct {
+		o rect
+		m float64
+	}
+	type span struct{ a, b float64 }
+	var blockers []blocker
+	var spans []span
 	// inBand przesiewa pola etykiet do tych, które zachodzą na pas band (sprawdzenie ścisłe, bez zapasu).
 	inBand := func(band rect, all, out []rect) []rect {
 		out = out[:0]
@@ -2838,7 +2963,7 @@ func (l *layouter) placeLabels(lv *level) []*item {
 			ys := []float64{s.a.y}
 			if s.jog >= 0 {
 				for y := s.a.y + l.u(4); y <= l.jogLimit(r, s.jog)-l.u(12); y += l.u(4) {
-					if l.jogFits(lv, r, s.jog, y) {
+					if l.jogFitsAmong(lv, r, s.jog, y, tracks) {
 						ys = append(ys, y)
 					}
 				}
@@ -2851,36 +2976,129 @@ func (l *layouter) placeLabels(lv *level) []*item {
 			// 300 bajtów grafu z setkami etykiet, ok. 6 s).
 			wide := rect{lo - d.w/2, ys[0] - d.h/2, hi + d.w/2, ys[len(ys)-1] + d.h/2}
 			wideOthers = inBand(wide, inRank(r), wideOthers)
-			wideObs, wideSegs = nearby(wide, r, obstacles, segs, wideObs, wideSegs)
+			mw := l.u(2) + 1
+			candSegs = segsNear(wide.y0-mw, wide.y1+mw, candSegs)
+			wideObs, wideSegs = nearby(wide, r, obstacles, candSegs, wideObs, wideSegs)
+			// Położenia próbowane w kolejności: od środka odcinka na przemian w lewo i w prawo co u(8),
+			// przycięte do zakresu; wygrywa pierwsze wolne. Długi odcinek ma tysiące położeń, a sprawdzanie
+			// każdego wobec wszystkich przeszkód trwało sekundy (wejścia z fuzzingu: 6–8 s na rysunek).
+			// Dlatego na każdej wysokości przeszkody dają przedziały zajętych położeń, a szukanie po każdej
+			// stronie przeskakuje przez nie. Przedziały są zwężone o zapas na zaokrąglenia, więc pomijane
+			// jest tylko położenie na pewno zajęte; każde inne przechodzi to samo ścisłe sprawdzenie co
+			// dotąd, więc wynik się nie zmienia.
+			step := l.u(8)
+			bound := (hi-lo)/2 + 0.5
+			kmax := int(math.Min(bound/step, 1e9))
+			for kmax >= 0 && float64(kmax)*step > bound {
+				kmax--
+			}
+			for float64(kmax+1)*step <= bound {
+				kmax++
+			}
+			at := func(k int, side float64) float64 { return math.Max(lo, math.Min(hi, c+side*float64(k)*step)) }
 			for _, y := range ys {
 				band := rect{lo - d.w/2, y - d.h/2, hi + d.w/2, y + d.h/2}
 				others = inBand(band, wideOthers, others)
 				nearObs, nearSegs = nearby(band, r, wideObs, wideSegs, nearObs, nearSegs)
-				for k := 0; !done && float64(k)*l.u(8) <= (hi-lo)/2+0.5; k++ {
-					for _, x := range []float64{c - float64(k)*l.u(8), c + float64(k)*l.u(8)} {
-						x = math.Max(lo, math.Min(hi, x))
-						b := labelBox(d, x, y)
-						bad := false
-						for _, o := range others {
-							if b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1 {
-								bad = true
-								break
-							}
-						}
-						bad = bad || hits(b, nearObs, nearSegs)
-						if !bad {
-							if y != s.a.y {
-								setJog(r, s.jog, y)
-								rebuild()
-							}
-							r.labelAt, r.labelJog = &routePoint{x, y}, s.jog
-							placed[r] = b
-							done = true
-							break
-						}
+				by := labelBox(d, lo, y)
+				// Przeszkody, które w tej wysokości mogą zachodzić na pole etykiety (sprawdzenie w osi y nie
+				// zależy od położenia w osi x), z marginesem: u(2) dla odcinków innych krawędzi.
+				blockers = blockers[:0]
+				add := func(o rect, m float64) {
+					if o.y0 < by.y1+m && by.y0-m < o.y1 {
+						blockers = append(blockers, blocker{o, m})
 					}
 				}
-				if done {
+				for _, o := range others {
+					add(o, 0)
+				}
+				for _, o := range nearObs {
+					add(o, 0)
+				}
+				for _, sg := range nearSegs {
+					add(rect{sg.x0, sg.y0, sg.x1, sg.y1}, l.u(2))
+				}
+				free := func(x float64) bool {
+					b := labelBox(d, x, y)
+					for _, k := range blockers {
+						if k.o.x0 < b.x1+k.m && b.x0-k.m < k.o.x1 {
+							return false
+						}
+					}
+					return true
+				}
+				spans = spans[:0]
+				for _, k := range blockers {
+					from, to := k.o.x0-d.w/2-k.m, k.o.x1+d.w/2+k.m
+					eps := 1e-9*(math.Abs(from)+math.Abs(to)) + 1e-6
+					if from+eps < to-eps {
+						spans = append(spans, span{from + eps, to - eps})
+					}
+				}
+				slices.SortFunc(spans, func(p, q span) int { return cmp.Compare(p.a, q.a) })
+				merged := spans[:0]
+				for _, sp := range spans {
+					if n := len(merged); n > 0 && sp.a < merged[n-1].b {
+						merged[n-1].b = math.Max(merged[n-1].b, sp.b)
+						continue
+					}
+					merged = append(merged, sp)
+				}
+				// inside zwraca przedział, wewnątrz którego (ściśle) leży x.
+				inside := func(x float64) (span, bool) {
+					i := sort.Search(len(merged), func(i int) bool { return merged[i].a >= x }) - 1
+					if i >= 0 && x < merged[i].b {
+						return merged[i], true
+					}
+					return span{}, false
+				}
+				// first zwraca najmniejsze k, dla którego położenie po danej stronie jest wolne, albo −1.
+				first := func(side float64) int {
+					for k := 0; k <= kmax; {
+						x := at(k, side)
+						clamped := (side < 0 && x == lo) || (side > 0 && x == hi)
+						if sp, ok := inside(x); ok {
+							if clamped {
+								return -1 // dalsze położenia są tym samym punktem
+							}
+							// Pierwsze k, którego położenie może wyjść poza przedział (o jedno wcześniej
+							// na zaokrąglenia; położenie wciąż w przedziale daje kolejny przeskok).
+							f := math.Ceil((c-sp.a)/step) - 1
+							if side > 0 {
+								f = math.Ceil((sp.b-c)/step) - 1
+							}
+							if !(f <= float64(kmax)) {
+								return -1
+							}
+							k = max(k+1, int(f))
+							continue
+						}
+						if free(x) {
+							return k
+						}
+						if clamped {
+							return -1
+						}
+						k++
+					}
+					return -1
+				}
+				kl, kr := first(-1), first(1)
+				x, ok := 0.0, false
+				switch {
+				case kl >= 0 && (kr < 0 || kl <= kr):
+					x, ok = at(kl, -1), true
+				case kr >= 0:
+					x, ok = at(kr, 1), true
+				}
+				if ok {
+					if y != s.a.y {
+						setJog(r, s.jog, y)
+						rebuild()
+					}
+					r.labelAt, r.labelJog = &routePoint{x, y}, s.jog
+					placed[r] = labelBox(d, x, y)
+					done = true
 					break
 				}
 			}

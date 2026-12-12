@@ -1,6 +1,7 @@
 package layered
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -317,5 +318,25 @@ func TestNetworkSimplex(t *testing.T) {
 	networkSimplex(5, edges, rank)
 	if rank[0] != 0 || rank[1] != 2 || rank[2] != 0 || rank[4] != 2 {
 		t.Errorf("ranks %v", rank)
+	}
+}
+
+// Ten sam plik daje zawsze ten sam rysunek: rozpychanie sąsiadów przy wyrównaniu środkowej gałęzi
+// zależało od kolejności przeglądania mapy i co kilka uruchomień dawało inny układ (wejście z fuzzingu
+// z kampanii na 612bd90, sprawdzanej przebiegami starego i nowego kodu na pamięci podręcznej fuzzera).
+func TestLayoutIsDeterministic(t *testing.T) {
+	src := "flowchart\nA-.-0--x1\nA-.-0\nA--2--xAc&1&A~~~1"
+	var first []byte
+	for i := 0; i < 30; i++ {
+		g, err := flowchart.Parse(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := Layout(g, Options{Measure: font.ApproxTextWidth, FontSize: 16}).SVG()
+		if i == 0 {
+			first = got
+		} else if !bytes.Equal(got, first) {
+			t.Fatalf("render %d differs from the first", i)
+		}
 	}
 }

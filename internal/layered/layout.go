@@ -2339,7 +2339,19 @@ func (l *layouter) position(lv *level) (width, height float64) {
 					}
 					return it.x
 				}
+				// Cele w stałej kolejności (warstwa, miejsce w warstwie): rozpychanie sąsiadów zależy od
+				// kolejności, a mapa jej nie ma, więc ten sam plik dawał czasem inny rysunek.
+				order := make([]*item, 0, len(targets))
 				for v := range targets {
+					order = append(order, v)
+				}
+				sort.Slice(order, func(a, b int) bool {
+					if rowOf[order[a]] != rowOf[order[b]] {
+						return rowOf[order[a]] < rowOf[order[b]]
+					}
+					return indexOf[order[a]] < indexOf[order[b]]
+				})
+				for _, v := range order {
 					i := indexOf[v]
 					row = rows[rowOf[v]]
 					for k := i - 1; k >= 0; k-- {
