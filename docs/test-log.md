@@ -191,3 +191,32 @@ Queued at 11:35 on the Mac mini M5 Pro behind a job of another project that star
 stations: `mermaid`, `pdf` and `png` `FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours per
 fuzzer), expected start 14:19 and end about 20:20. Job built with `fuzzboard/mkjob.sh`; fuzz cache carried over from
 the `612bd90` campaign (23,307 files). The caches of the `ef6f02d` and `612bd90` jobs are deleted.
+
+### 2026-12-12, `3fa032c`, M5 Pro
+
+Mac mini M5 Pro (darwin/arm64), all three fuzzers at once, 4 processes each, 6 h wall-clock planned for each (24 core
+hours per fuzzer); job built with `fuzzboard/mkjob.sh`, binaries built with `-fuzz` (coverage instrumentation).
+
+| Fuzzer | From–to (CET) | Wall-clock | Processes | Core hours | Execs | New inputs | Result |
+|---|---|---|---|---|---|---|---|
+| `pdf.FuzzRender` | 14:19–14:50 | 30 min | 4 | 2.0 | 42,530,271 | 150 | "fuzzing process hung or terminated unexpectedly: exit status 2", worker "deadlocked!" (`a0104dbed017c616`) |
+| `mermaid.FuzzRender` | 14:19–20:19 | 6 h 0 min | 4 | 24.0 | 1,348,820,620 | 446 | no failure |
+| `png.FuzzRender` | 14:19–20:19 | 6 h 0 min | 4 | 24.0 | 419,736,062 | 369 | no failure |
+
+Total: 6.0 h wall-clock, 50.0 core hours, 1,811,086,953 execs, 1 failure.
+
+The failure is again an input that ran longer than the worker's limit of about 10 s: a 260-byte `graph` whose `&`
+chains give about 500 labelled edges between 26 nodes. On the owner's Mac the `pdf` test took 4.95 s with it; the
+target laid the graph out twice (once for SVG, to compare errors, once for PDF). Fixed in `b7b789e` (label spacing
+reads a flat list of horizontal segments; a graph with 961 labelled edges 3.0 → 1.9 s) and `4d3c892` (the `pdf`
+target checks its errors against `mermaid.Check` instead of a second layout; the input 4.7 → 2.5 s). The input is in
+`pdf/testdata/fuzz/FuzzRender/` as a regression test. The fuzz cache of the job is deleted after this entry.
+
+### 2026-12-12, `3a05a7a`, M5 Pro (running)
+
+A job for `4d3c892` was queued at 18:16 and withdrawn at 20:05 before it started, because `3a05a7a` changed the
+layout code (edge labels that lose their horizontal segment get room in their rank). The `3a05a7a` job took its place
+in the queue and started at 20:19: `mermaid`, `pdf` and `png` `FuzzRender` at once, 4 processes each, 6 h wall-clock
+each (24 core hours per fuzzer), expected end about 02:20 on 2026-12-13. Job built with `fuzzboard/mkjob.sh`
+(coverage instrumentation confirmed by "gathering baseline coverage" in the logs); fuzz cache carried over from the
+`3fa032c` campaign (24,244 files).
