@@ -2702,6 +2702,20 @@ func (l *layouter) position(lv *level) (width, height float64) {
 		}
 		return false
 	}
+	// Zapasy torów przy grotach (headPad): największy przy dolnym boku pola (krawędzie wychodzące w dół)
+	// i przy górnym (krawędzie dochodzące), żeby odstęp warstw zmieścił tor z zakrętem za znacznikiem.
+	padBelow, padAbove := map[*item]float64{}, map[*item]float64{}
+	for _, e := range lv.edges {
+		if e.flat || e.e.Style == graph.Invisible {
+			continue
+		}
+		top, bottom := e.e.StartHead, e.e.EndHead
+		if e.rev {
+			top, bottom = bottom, top
+		}
+		padBelow[e.u] = math.Max(padBelow[e.u], l.headPad(top))
+		padAbove[e.v] = math.Max(padAbove[e.v], l.headPad(bottom))
+	}
 	gaps := make([]float64, len(lv.ranks))
 	for r, row := range lv.ranks {
 		turns := 0 // krawędzie, które w odstępie nad tą warstwą zmieniają położenie w poprzek
@@ -2742,7 +2756,7 @@ func (l *layouter) position(lv *level) (width, height float64) {
 		// Krawędzie skręcające tuż nad polem: tory odcinków poprzecznych i pod najniższym kawałek prostej
 		// przed grotem (zapas toru przy grocie w assignTracks).
 		// Najniższy tor zostawia przed grotem kawałek prostej (LAY-024); kolejne tory mają odstęp jak
-		// dotąd, a rozsuwają się tylko w miejscu, które już jest (assignTracks). Encje nie mają grotów.
+		// dotąd, a rozsuwają się tylko w miejscu, które już jest (assignTracks). Encje dostają odstęp niżej, według swoich znaczników liczności.
 		if !l.o.CurvedEdges && turns > 0 && anyReal(row) && l.g.Kind != "er" {
 			gap = math.Max(gap, l.u(34)+float64(turns-1)*l.u(14))
 			// Odcinki biegnące w przeciwne strony, których zakresy się pokrywają, przecinają zejścia
@@ -2750,6 +2764,26 @@ func (l *layouter) position(lv *level) (width, height float64) {
 			// żeby mostek nie siedział w narożniku ani przy polu (assignTracks, LAY-003).
 			if overlapping(right, left) {
 				gap = math.Max(gap, l.u(42)+float64(turns-1)*l.u(14))
+			}
+		}
+		// Tory z zakrętem przy znacznikach liczności (encje, klasy): zapasy przy polach nad odstępem
+		// i pod nim (assignTracks) oraz miejsce na kolejne tory.
+		if !l.o.CurvedEdges && turns > 0 {
+			above, below := l.u(7), l.u(7)
+			for _, it := range lv.ranks[r-1] {
+				if it.real() {
+					above = math.Max(above, padBelow[it])
+				}
+			}
+			for _, it := range row {
+				if it.real() {
+					below = math.Max(below, padAbove[it])
+				}
+			}
+			// Zwykłe groty mieszczą się w dotychczasowych odstępach; większego potrzebują tylko znaczniki
+			// sięgające dalej od pola (liczności, otwarty grot).
+			if math.Max(above, below) > l.u(18)+0.5 {
+				gap = math.Max(gap, above+below+float64(turns-1)*l.u(14))
 			}
 		}
 		// Krawędzie łamane: każdy odcinek poprzeczny potrzebuje własnego toru.

@@ -18,6 +18,10 @@
 
 ### Fixed
 
+- Graph layouts (TB, BT): an edge turning right below an ER cardinality marker or an open arrowhead had its corner
+  inside or against the marker's strokes, and a line crossing another edge just below such a marker had its bridge
+  there too. The track now leaves room for the whole marker, the corner and a short straight piece, and the gap
+  between ranks grows to fit it (LAY-024). Plain arrowheads keep their spacing.
 - Graph layouts (TB, BT): an edge label could be drawn over a neighbouring node. A label first placed on a horizontal
   segment of its edge could lose that place when edges were straightened again for labels that did not fit, and then
   stood on the vertical line without room reserved in its rank. Labels without a place now get room in their rank

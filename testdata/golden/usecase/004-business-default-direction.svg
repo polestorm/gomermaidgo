@@ -2,7 +2,7 @@
 <defs><clipPath id="label-holes-e93406c4"><path d="M-7.86 -11 L735.5 -11 L735.5 325.6 L-7.86 325.6 M161 31 L161 51 L236.59 51 L236.59 31 M405 91 L405 111 L481.5 111 L481.5 91"/></clipPath></defs>
 <g clip-path="url(#label-holes-e93406c4)">
 <rect x="153" y="25" width="570.5" height="248" rx="4" fill="none" stroke="#8a94a3" stroke-width="1"/>
-<path d="M374 101 L487.48 101 C491.88 101 495.48 104.6 495.48 109 L495.48 110.5 C495.48 114.9 499.08 118.5 503.48 118.5 L519.47 118.5" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
+<path d="M374 101 L483.98 101 C488.38 101 491.98 104.6 491.98 109 L491.98 110.5 C491.98 114.9 495.58 118.5 499.98 118.5 L519.47 118.5" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
 </g>
 <g fill="none" stroke="#3b4754" stroke-width="1.5">
 <g clip-path="url(#label-holes-e93406c4)">

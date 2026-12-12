@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="483.5" height="612" viewBox="-11.5 -12 483.5 612" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
-<rect x="-11.5" y="-12" width="483.5" height="612" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="483.5" height="670" viewBox="-11.5 -12 483.5 670" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
+<rect x="-11.5" y="-12" width="483.5" height="670" fill="white"/>
 <g fill="none" stroke="#3b4754" stroke-width="1.5">
 <path d="M318 130 L318 214"/>
-<path d="M265 374 L265 429.5 C265 433.9 261.4 437.5 257 437.5 L159 437.5 C154.6 437.5 151 441.1 151 445.5 L151 458"/>
-<path d="M100 314 L100 458"/>
+<path d="M265 374 L265 479 C265 483.4 261.4 487 257 487 L159 487 C154.6 487 151 490.6 151 495 L151 516"/>
+<path d="M100 314 L100 516"/>
 </g>
-<path d="M371 374 L371 503" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
+<path d="M371 374 L371 561" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
 <g fill="white">
 <rect x="301.1" y="162" width="33.8" height="20"/>
-<rect x="175.1" y="427.5" width="65.8" height="20"/>
-<rect x="77.32" y="406" width="45.35" height="20"/>
-<rect x="318.09" y="406" width="105.83" height="20"/>
+<rect x="175.1" y="477" width="65.8" height="20"/>
+<rect x="77.32" y="435" width="45.35" height="20"/>
+<rect x="318.09" y="435" width="105.83" height="20"/>
 </g>
 <g fill="none" stroke="#3b4754" stroke-width="1.5">
 <line x1="324" y1="137" x2="312" y2="137"/>
@@ -20,20 +20,20 @@
 <line x1="312" y1="198" x2="324" y2="198"/>
 <line x1="271" y1="381" x2="259" y2="381"/>
 <line x1="271" y1="387" x2="259" y2="387"/>
-<line x1="151" y1="447" x2="145" y2="458"/>
-<line x1="151" y1="447" x2="157" y2="458"/>
-<circle cx="151" cy="438" r="5"/>
+<line x1="151" y1="505" x2="145" y2="516"/>
+<line x1="151" y1="505" x2="157" y2="516"/>
+<circle cx="151" cy="496" r="5"/>
 <line x1="106" y1="321" x2="94" y2="321"/>
 <line x1="106" y1="327" x2="94" y2="327"/>
-<line x1="100" y1="447" x2="94" y2="458"/>
-<line x1="100" y1="447" x2="106" y2="458"/>
-<circle cx="100" cy="438" r="5"/>
+<line x1="100" y1="505" x2="94" y2="516"/>
+<line x1="100" y1="505" x2="106" y2="516"/>
+<circle cx="100" cy="496" r="5"/>
 <line x1="371" y1="385" x2="377" y2="374"/>
 <line x1="371" y1="385" x2="365" y2="374"/>
 <circle cx="371" cy="394" r="5"/>
-<line x1="371" y1="492" x2="365" y2="503"/>
-<line x1="371" y1="492" x2="377" y2="503"/>
-<circle cx="371" cy="483" r="5"/>
+<line x1="371" y1="550" x2="365" y2="561"/>
+<line x1="371" y1="550" x2="377" y2="561"/>
+<circle cx="371" cy="541" r="5"/>
 </g>
 <g stroke="#55657a" stroke-width="1.5">
 <rect x="176" y="0" width="284" height="130" fill="#ffffff"/>
@@ -54,14 +54,14 @@
 <line x1="207.5" y1="344" x2="428.5" y2="344"/>
 </g>
 <g stroke="#55657a" stroke-width="1.5">
-<rect x="0.5" y="458" width="261" height="130" fill="#ffffff"/>
-<rect x="0.5" y="458" width="261" height="40" fill="#eef2f7"/>
+<rect x="0.5" y="516" width="261" height="130" fill="#ffffff"/>
+<rect x="0.5" y="516" width="261" height="40" fill="#eef2f7"/>
 </g>
 <g stroke="#8a94a3" stroke-width="1">
-<line x1="0.5" y1="528" x2="261.5" y2="528"/>
-<line x1="0.5" y1="558" x2="261.5" y2="558"/>
+<line x1="0.5" y1="586" x2="261.5" y2="586"/>
+<line x1="0.5" y1="616" x2="261.5" y2="616"/>
 </g>
-<rect x="309" y="503" width="124" height="40" fill="#eef2f7" stroke="#55657a" stroke-width="1.5"/>
+<rect x="309" y="561" width="124" height="40" fill="#eef2f7" stroke="#55657a" stroke-width="1.5"/>
 <text x="318" y="25.6" text-anchor="middle" fill="#1b1f24">DOCUMENT</text>
 <g fill="#1b1f24">
 <text x="186" y="60.6">uuid</text>
@@ -90,22 +90,22 @@
 <text x="217.5" y="364.6">date</text>
 <text x="276.63" y="364.6">effective_from</text>
 </g>
-<text x="131" y="483.6" text-anchor="middle" fill="#1b1f24">APPROVAL</text>
+<text x="131" y="541.6" text-anchor="middle" fill="#1b1f24">APPROVAL</text>
 <g fill="#1b1f24">
-<text x="10.5" y="518.6">uuid</text>
-<text x="104.3" y="518.6">revision_id</text>
-<text x="200.78" y="518.6">PK, FK</text>
-<text x="10.5" y="548.6">uuid</text>
-<text x="104.3" y="548.6">user_id</text>
-<text x="200.78" y="548.6">PK, FK</text>
-<text x="10.5" y="578.6">timestamp</text>
-<text x="104.3" y="578.6">signed_at</text>
+<text x="10.5" y="576.6">uuid</text>
+<text x="104.3" y="576.6">revision_id</text>
+<text x="200.78" y="576.6">PK, FK</text>
+<text x="10.5" y="606.6">uuid</text>
+<text x="104.3" y="606.6">user_id</text>
+<text x="200.78" y="606.6">PK, FK</text>
+<text x="10.5" y="636.6">timestamp</text>
+<text x="104.3" y="636.6">signed_at</text>
 </g>
 <g fill="#1b1f24" text-anchor="middle">
-<text x="371" y="528.6">TRAINING</text>
+<text x="371" y="586.6">TRAINING</text>
 <text x="318" y="177.6">has</text>
-<text x="208" y="443.1">requires</text>
-<text x="100" y="421.6">signs</text>
-<text x="371" y="421.6">is the basis of</text>
+<text x="208" y="492.6">requires</text>
+<text x="100" y="450.6">signs</text>
+<text x="371" y="450.6">is the basis of</text>
 </g>
 </svg>

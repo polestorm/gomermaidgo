@@ -1,48 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="872.5" height="722" viewBox="-12 -12 872.5 722" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
-<defs><clipPath id="label-holes-7a3a9862"><path d="M-12 -12 L860.5 -12 L860.5 710 L-12 710 M205.55 192 L205.55 212 L286.45 212 L286.45 192 M373.25 192 L373.25 212 L449.75 212 L449.75 192 M278.71 523 L278.71 543 L346.29 543 L346.29 523 M77.08 476 L77.08 496 L182.92 496 L182.92 476 M492.75 523 L492.75 543 L569.25 543 L569.25 523 M691.98 476 L691.98 496 L756.02 496 L756.02 476"/></clipPath></defs>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="872.5" height="785" viewBox="-12 -12 872.5 785" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
+<defs><clipPath id="label-holes-064c6374"><path d="M-12 -12 L860.5 -12 L860.5 773 L-12 773 M205.55 198 L205.55 218 L286.45 218 L286.45 198 M373.25 198 L373.25 218 L449.75 218 L449.75 198 M278.71 578 L278.71 598 L346.29 598 L346.29 578 M77.08 522 L77.08 542 L182.92 542 L182.92 522 M492.75 578 L492.75 598 L569.25 598 L569.25 578 M691.98 522 L691.98 542 L756.02 542 L756.02 522"/></clipPath></defs>
 <g fill="none" stroke="#3b4754" stroke-width="1.5">
-<g clip-path="url(#label-holes-7a3a9862)">
-<path d="M309 160 L309 194 C309 198.4 305.4 202 301 202 L191 202 C186.6 202 183 205.6 183 210 L183 244"/>
-<path d="M349 160 L349 194 C349 198.4 352.6 202 357 202 L466 202 C470.4 202 474 205.6 474 210 L474 304"/>
-<path d="M236 404 L236 525 C236 529.4 239.6 533 244 533 L381 533 C385.4 533 389 536.6 389 541 L389 568"/>
+<g clip-path="url(#label-holes-064c6374)">
+<path d="M309 160 L309 200 C309 204.4 305.4 208 301 208 L191 208 C186.6 208 183 211.6 183 216 L183 273"/>
+<path d="M349 160 L349 200 C349 204.4 352.6 208 357 208 L466 208 C470.4 208 474 211.6 474 216 L474 333"/>
+<path d="M236 433 L236 580 C236 584.4 239.6 588 244 588 L381 588 C385.4 588 389 591.6 389 596 L389 631"/>
 </g>
 </g>
-<g clip-path="url(#label-holes-7a3a9862)">
-<path d="M130 404 L130 613" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
-<path d="M633 374 L633 525 C633 529.4 629.4 533 625 533 L437 533 C432.6 533 429 536.6 429 541 L429 568" fill="none" stroke="#3b4754" stroke-width="1.5"/>
-<path d="M724 374 L724 613" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
+<g clip-path="url(#label-holes-064c6374)">
+<path d="M130 433 L130 676" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
+<path d="M633 403 L633 580 C633 584.4 629.4 588 625 588 L437 588 C432.6 588 429 591.6 429 596 L429 631" fill="none" stroke="#3b4754" stroke-width="1.5"/>
+<path d="M724 403 L724 676" fill="none" stroke="#3b4754" stroke-width="1.5" stroke-dasharray="3 3"/>
 </g>
 <g fill="none" stroke="#3b4754" stroke-width="1.5">
 <line x1="315" y1="167" x2="303" y2="167"/>
 <line x1="315" y1="173" x2="303" y2="173"/>
-<line x1="183" y1="233" x2="177" y2="244"/>
-<line x1="183" y1="233" x2="189" y2="244"/>
-<line x1="177" y1="228" x2="189" y2="228"/>
+<line x1="183" y1="262" x2="177" y2="273"/>
+<line x1="183" y1="262" x2="189" y2="273"/>
+<line x1="177" y1="257" x2="189" y2="257"/>
 <line x1="349" y1="171" x2="355" y2="160"/>
 <line x1="349" y1="171" x2="343" y2="160"/>
 <circle cx="349" cy="180" r="5"/>
-<line x1="468" y1="297" x2="480" y2="297"/>
-<line x1="468" y1="291" x2="480" y2="291"/>
-<line x1="242" y1="411" x2="230" y2="411"/>
-<line x1="242" y1="417" x2="230" y2="417"/>
-<line x1="389" y1="557" x2="383" y2="568"/>
-<line x1="389" y1="557" x2="395" y2="568"/>
-<circle cx="389" cy="548" r="5"/>
-<line x1="130" y1="415" x2="136" y2="404"/>
-<line x1="130" y1="415" x2="124" y2="404"/>
-<circle cx="130" cy="424" r="5"/>
-<line x1="130" y1="602" x2="124" y2="613"/>
-<line x1="130" y1="602" x2="136" y2="613"/>
-<circle cx="130" cy="593" r="5"/>
-<line x1="639" y1="381" x2="627" y2="381"/>
-<line x1="639" y1="387" x2="627" y2="387"/>
-<line x1="429" y1="557" x2="423" y2="568"/>
-<line x1="429" y1="557" x2="435" y2="568"/>
-<circle cx="429" cy="548" r="5"/>
-<line x1="730" y1="381" x2="718" y2="381"/>
-<circle cx="724" cy="391" r="5"/>
-<line x1="718" y1="606" x2="730" y2="606"/>
-<circle cx="724" cy="596" r="5"/>
+<line x1="468" y1="326" x2="480" y2="326"/>
+<line x1="468" y1="320" x2="480" y2="320"/>
+<line x1="242" y1="440" x2="230" y2="440"/>
+<line x1="242" y1="446" x2="230" y2="446"/>
+<line x1="389" y1="620" x2="383" y2="631"/>
+<line x1="389" y1="620" x2="395" y2="631"/>
+<circle cx="389" cy="611" r="5"/>
+<line x1="130" y1="444" x2="136" y2="433"/>
+<line x1="130" y1="444" x2="124" y2="433"/>
+<circle cx="130" cy="453" r="5"/>
+<line x1="130" y1="665" x2="124" y2="676"/>
+<line x1="130" y1="665" x2="136" y2="676"/>
+<circle cx="130" cy="656" r="5"/>
+<line x1="639" y1="410" x2="627" y2="410"/>
+<line x1="639" y1="416" x2="627" y2="416"/>
+<line x1="429" y1="620" x2="423" y2="631"/>
+<line x1="429" y1="620" x2="435" y2="631"/>
+<circle cx="429" cy="611" r="5"/>
+<line x1="730" y1="410" x2="718" y2="410"/>
+<circle cx="724" cy="420" r="5"/>
+<line x1="718" y1="669" x2="730" y2="669"/>
+<circle cx="724" cy="659" r="5"/>
 </g>
 <g stroke="#55657a" stroke-width="1.5">
 <rect x="187.5" y="0" width="283" height="160" fill="#ffffff"/>
@@ -54,30 +54,30 @@
 <line x1="187.5" y1="130" x2="470.5" y2="130"/>
 </g>
 <g stroke="#55657a" stroke-width="1.5">
-<rect x="0" y="244" width="366" height="160" fill="#ffffff"/>
-<rect x="0" y="244" width="366" height="40" fill="#eef2f7"/>
+<rect x="0" y="273" width="366" height="160" fill="#ffffff"/>
+<rect x="0" y="273" width="366" height="40" fill="#eef2f7"/>
 </g>
 <g stroke="#8a94a3" stroke-width="1">
-<line x1="0" y1="314" x2="366" y2="314"/>
-<line x1="0" y1="344" x2="366" y2="344"/>
-<line x1="0" y1="374" x2="366" y2="374"/>
+<line x1="0" y1="343" x2="366" y2="343"/>
+<line x1="0" y1="373" x2="366" y2="373"/>
+<line x1="0" y1="403" x2="366" y2="403"/>
 </g>
 <g stroke="#55657a" stroke-width="1.5">
-<rect x="414" y="304" width="120" height="40" fill="#eef2f7"/>
-<rect x="582.5" y="274" width="193" height="100" fill="#ffffff"/>
-<rect x="582.5" y="274" width="193" height="40" fill="#eef2f7"/>
+<rect x="414" y="333" width="120" height="40" fill="#eef2f7"/>
+<rect x="582.5" y="303" width="193" height="100" fill="#ffffff"/>
+<rect x="582.5" y="303" width="193" height="40" fill="#eef2f7"/>
 </g>
-<line x1="582.5" y1="344" x2="775.5" y2="344" stroke="#8a94a3" stroke-width="1"/>
+<line x1="582.5" y1="373" x2="775.5" y2="373" stroke="#8a94a3" stroke-width="1"/>
 <g stroke="#55657a" stroke-width="1.5">
-<rect x="61" y="613" width="138" height="40" fill="#eef2f7"/>
-<rect x="267" y="568" width="284" height="130" fill="#ffffff"/>
-<rect x="267" y="568" width="284" height="40" fill="#eef2f7"/>
+<rect x="61" y="676" width="138" height="40" fill="#eef2f7"/>
+<rect x="267" y="631" width="284" height="130" fill="#ffffff"/>
+<rect x="267" y="631" width="284" height="40" fill="#eef2f7"/>
 </g>
 <g stroke="#8a94a3" stroke-width="1">
-<line x1="267" y1="638" x2="551" y2="638"/>
-<line x1="267" y1="668" x2="551" y2="668"/>
+<line x1="267" y1="701" x2="551" y2="701"/>
+<line x1="267" y1="731" x2="551" y2="731"/>
 </g>
-<rect x="599.5" y="613" width="249" height="40" fill="#eef2f7" stroke="#55657a" stroke-width="1.5"/>
+<rect x="599.5" y="676" width="249" height="40" fill="#eef2f7" stroke="#55657a" stroke-width="1.5"/>
 <text x="329" y="25.6" text-anchor="middle" fill="#1b1f24">DOKUMENT</text>
 <g fill="#1b1f24">
 <text x="197.5" y="60.6">uuid</text>
@@ -93,53 +93,53 @@
 <text x="256.63" y="150.6">obszar_id</text>
 <text x="346" y="150.6">FK</text>
 </g>
-<text x="183" y="269.6" text-anchor="middle" fill="#1b1f24">WERSJA</text>
+<text x="183" y="298.6" text-anchor="middle" fill="#1b1f24">WERSJA</text>
 <g fill="#1b1f24">
-<text x="10" y="304.6">uuid</text>
-<text x="61.14" y="304.6">id</text>
-<text x="187.89" y="304.6">PK</text>
-<text x="10" y="334.6">uuid</text>
-<text x="61.14" y="334.6">dokument_id</text>
-<text x="187.89" y="334.6">FK</text>
-<text x="10" y="364.6">int</text>
-<text x="61.14" y="364.6">numer</text>
-<text x="10" y="394.6">date</text>
-<text x="61.14" y="394.6">obowiazuje_od</text>
-<text x="229.23" y="394.6">puste dla projektu</text>
+<text x="10" y="333.6">uuid</text>
+<text x="61.14" y="333.6">id</text>
+<text x="187.89" y="333.6">PK</text>
+<text x="10" y="363.6">uuid</text>
+<text x="61.14" y="363.6">dokument_id</text>
+<text x="187.89" y="363.6">FK</text>
+<text x="10" y="393.6">int</text>
+<text x="61.14" y="393.6">numer</text>
+<text x="10" y="423.6">date</text>
+<text x="61.14" y="423.6">obowiazuje_od</text>
+<text x="229.23" y="423.6">puste dla projektu</text>
 </g>
 <g fill="#1b1f24" text-anchor="middle">
-<text x="474" y="329.6">OBSZAR</text>
-<text x="679" y="299.6">Użytkownik systemu</text>
+<text x="474" y="358.6">OBSZAR</text>
+<text x="679" y="328.6">Użytkownik systemu</text>
 </g>
 <g fill="#1b1f24">
-<text x="592.5" y="334.6">uuid</text>
-<text x="651.63" y="334.6">id</text>
-<text x="705.43" y="334.6">PK</text>
-<text x="592.5" y="364.6">string</text>
-<text x="651.63" y="364.6">login</text>
-<text x="705.43" y="364.6">UK</text>
+<text x="592.5" y="363.6">uuid</text>
+<text x="651.63" y="363.6">id</text>
+<text x="705.43" y="363.6">PK</text>
+<text x="592.5" y="393.6">string</text>
+<text x="651.63" y="393.6">login</text>
+<text x="705.43" y="393.6">UK</text>
 </g>
 <g fill="#1b1f24" text-anchor="middle">
-<text x="130" y="638.6">SZKOLENIE</text>
-<text x="409" y="593.6">ZATWIERDZENIE</text>
+<text x="130" y="701.6">SZKOLENIE</text>
+<text x="409" y="656.6">ZATWIERDZENIE</text>
 </g>
 <g fill="#1b1f24">
-<text x="277" y="628.6">uuid</text>
-<text x="370.8" y="628.6">wersja_id</text>
-<text x="490.4" y="628.6">PK, FK</text>
-<text x="277" y="658.6">uuid</text>
-<text x="370.8" y="658.6">uzytkownik_id</text>
-<text x="490.4" y="658.6">PK, FK</text>
-<text x="277" y="688.6">timestamp</text>
-<text x="370.8" y="688.6">podpisano</text>
+<text x="277" y="691.6">uuid</text>
+<text x="370.8" y="691.6">wersja_id</text>
+<text x="490.4" y="691.6">PK, FK</text>
+<text x="277" y="721.6">uuid</text>
+<text x="370.8" y="721.6">uzytkownik_id</text>
+<text x="490.4" y="721.6">PK, FK</text>
+<text x="277" y="751.6">timestamp</text>
+<text x="370.8" y="751.6">podpisano</text>
 </g>
 <g fill="#1b1f24" text-anchor="middle">
-<text x="724" y="638.6">PODPIS-KWALIFIKOWANY</text>
-<text x="246" y="207.6">ma wersje</text>
-<text x="411.5" y="207.6">należy do</text>
-<text x="312.5" y="538.6">wymaga</text>
-<text x="130" y="491.6">jest podstawą</text>
-<text x="531" y="538.6">podpisuje</text>
-<text x="724" y="491.6">posiada</text>
+<text x="724" y="701.6">PODPIS-KWALIFIKOWANY</text>
+<text x="246" y="213.6">ma wersje</text>
+<text x="411.5" y="213.6">należy do</text>
+<text x="312.5" y="593.6">wymaga</text>
+<text x="130" y="537.6">jest podstawą</text>
+<text x="531" y="593.6">podpisuje</text>
+<text x="724" y="537.6">posiada</text>
 </g>
 </svg>

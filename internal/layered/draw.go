@@ -1609,6 +1609,42 @@ func (l *layouter) headLength(h graph.Head) float64 {
 	return 0
 }
 
+// headReach zwraca, jak daleko od pola sięga rysunek grotu albo znacznika liczności h (headAt).
+func (l *layouter) headReach(h graph.Head) float64 {
+	switch h {
+	case graph.ArrowHead:
+		return l.u(12)
+	case graph.CircleHead:
+		return l.u(9)
+	case graph.CrossHead, graph.OnlyOne:
+		return l.u(13)
+	case graph.ZeroOrOne:
+		return l.u(21)
+	case graph.OneOrMore:
+		return l.u(16)
+	case graph.ZeroOrMore:
+		return l.u(24)
+	case graph.Triangle:
+		return l.u(14)
+	case graph.DiamondFilled, graph.DiamondHollow:
+		return l.u(18)
+	case graph.OpenArrow:
+		return l.u(11)
+	}
+	return 0
+}
+
+// headPad zwraca zapas toru odcinka poprzecznego od punktu, w którym linia zaczyna się przy grocie h:
+// za rysunkiem grotu mieści się narożnik (u(8)) albo mostek (u(6)) i jeszcze kawałek prostej linii,
+// żeby zakręt nie zlewał się z kreskami znacznika liczności ani z otwartym grotem. Najmniej u(18),
+// jak dotąd przy grotach, które linia kończy w swoim wnętrzu.
+func (l *layouter) headPad(h graph.Head) float64 {
+	if h == "" || h == graph.NoHead {
+		return l.u(7)
+	}
+	return math.Max(l.u(18), l.headReach(h)-l.headLength(h)+l.u(14))
+}
+
 // assignTracks rozdziela odcinki poprzeczne krawędzi łamanych na tory. Odcinki leżące w tym samym
 // odstępie między warstwami, których zakresy się pokrywają, dostają różne tory, w kolejności,
 // która nie dodaje przecięć: przy biegu w stronę +x krawędź zaczynająca się wcześniej skręca
@@ -1643,14 +1679,35 @@ func (l *layouter) assignTracks(routes []*edgeRoute) {
 			}
 			if math.Abs(a.x-b.x) >= straightTolerance {
 				j := &jog{r: r, seg: i, a: a, b: b, lo: math.Min(a.x, b.x) - l.u(5), hi: math.Max(a.x, b.x) + l.u(5), padA: l.u(7), padB: l.u(7)}
-				if i == 0 && r.topHead != "" && r.topHead != graph.NoHead {
-					j.padA = l.u(18)
+				if i == 0 {
+					j.padA = l.headPad(r.topHead)
 				}
-				if i+2 == len(r.pts) && r.bottomHead != "" && r.bottomHead != graph.NoHead {
-					j.padB = l.u(18)
+				if i+2 == len(r.pts) {
+					j.padB = l.headPad(r.bottomHead)
 				}
 				jogs = append(jogs, j)
 			}
+		}
+	}
+	// Groty krawędzi, które przy polu biegną prosto w poprzek odstępu warstw: odcinek poprzeczny innej
+	// krawędzi przechodzący przez taką linię trzyma się z dala od grotu tak samo jak od własnego.
+	type mark struct {
+		r    *edgeRoute
+		x, y float64
+		pad  float64
+		top  bool
+	}
+	var marks []mark
+	for _, r := range routes {
+		n := len(r.pts)
+		if r.flat || n < 2 {
+			continue
+		}
+		if a, b := r.pts[0], r.pts[1]; !r.side && math.Abs(a.x-b.x) < straightTolerance && r.topHead != "" && r.topHead != graph.NoHead {
+			marks = append(marks, mark{r, a.x, a.y, l.headPad(r.topHead), true})
+		}
+		if a, b := r.pts[n-2], r.pts[n-1]; !r.sideIn && math.Abs(a.x-b.x) < straightTolerance && r.bottomHead != "" && r.bottomHead != graph.NoHead {
+			marks = append(marks, mark{r, b.x, b.y, l.headPad(r.bottomHead), false})
 		}
 	}
 	sort.SliceStable(jogs, func(i, k int) bool { return jogs[i].a.y < jogs[k].a.y })
@@ -1741,6 +1798,22 @@ func (l *layouter) assignTracks(routes []*edgeRoute) {
 		lo, hi := maxA+l.u(7), minB-l.u(7)
 		for _, j := range group {
 			lo, hi = math.Max(lo, j.a.y+j.padA), math.Min(hi, j.b.y-j.padB)
+		}
+		for _, m := range marks {
+			// Grot przy polu z tego odstępu, na linii, którą przecina któryś z odcinków grupy.
+			if m.y < maxA-l.u(30) || m.y > minB+l.u(30) || (m.top && m.y > maxA+1) || (!m.top && m.y < minB-1) {
+				continue
+			}
+			for _, j := range group {
+				if j.r != m.r && m.x > math.Min(j.a.x, j.b.x) && m.x < math.Max(j.a.x, j.b.x) {
+					if m.top {
+						lo = math.Max(lo, m.y+m.pad)
+					} else {
+						hi = math.Min(hi, m.y-m.pad)
+					}
+					break
+				}
+			}
 		}
 		// Odcinki biegnące w przeciwne strony, których zakresy się pokrywają, przecinają się z zejściem
 		// drugiej krawędzi: górny tor odsuwa się od pól tak, żeby przecięcie leżało dalej od nich niż
