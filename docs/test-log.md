@@ -184,3 +184,10 @@ aligning the middle branch of a fan pushed neighbours in the order of a Go map. 
 order; after the fix all 8,260 inputs give the same SVG three times in a row (`TestLayoutIsDeterministic` keeps the
 input). The SVG golden files of the test corpus are byte-identical before and after. The fuzzing count starts again
 from the fixing commit for all three fuzzers.
+
+### 2026-12-12, `3fa032c`, M5 Pro (queued)
+
+Queued at 11:35 on the Mac mini M5 Pro behind a job of another project that started a minute earlier on both
+stations: `mermaid`, `pdf` and `png` `FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours per
+fuzzer), expected start 14:19 and end about 20:20. Job built with `fuzzboard/mkjob.sh`; fuzz cache carried over from
+the `612bd90` campaign (23,307 files). The caches of the `ef6f02d` and `612bd90` jobs are deleted.
