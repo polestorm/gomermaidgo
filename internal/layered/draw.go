@@ -2470,38 +2470,53 @@ func (l *layouter) alignEnd(e *ledge, x float64) {
 // Etykieta stoi na odcinku poziomym krawędzi, bo tam czyta się ją najlepiej: najpierw krawędzie są
 // prostowane tak, jakby etykiety nie zajmowały miejsca w warstwach, potem każda etykieta szuka
 // miejsca na najdłuższym odcinku poziomym swojej krawędzi. Krawędzie, których etykiety nigdzie się
-// nie zmieściły, są prostowane jeszcze raz, już z etykietą w warstwie.
+// nie zmieściły, są prostowane jeszcze raz, już z etykietą w warstwie. Nowe przebiegi zmieniają
+// odcinki poziome, więc etykieta, która stała w poprzedniej rundzie, może teraz nie znaleźć
+// miejsca: wtedy też dostaje miejsce w warstwie i rundę się powtarza. Bez tego etykieta bez
+// odcinka i bez miejsca w warstwie stawała na linii pionowej i zachodziła na pola obok.
 func (l *layouter) routesWithLabels(lv *level) {
 	type spot struct{ x, shift float64 }
 	saved := map[*item]spot{}
-	var labels []*item
 	for _, e := range lv.edges {
 		for _, d := range e.chain {
 			saved[d] = spot{d.x, d.textShift}
 		}
 		if e.label != nil && !e.part {
-			labels = append(labels, e.label)
 			e.label.thin = true
 		}
 	}
-	lv.routes = l.routes(lv)
-	l.assignTracks(lv.routes)
-	failed := l.placeLabels(lv)
-	if len(failed) == 0 {
-		l.roomForLabels(lv)
-		return
+	// Liczba rund jest ograniczona, bo każda prostuje wszystkie krawędzie od nowa (duże grafy
+	// z fuzzingu): przed ostatnią rundą miejsce w warstwie dostają wszystkie etykiety, więc ta
+	// runda niczego już nie gubi (etykieta i tak może stanąć na odcinku poziomym).
+	const rounds = 4
+	for round := 0; ; round++ {
+		lv.routes = l.routes(lv)
+		l.assignTracks(lv.routes)
+		var stray []*item // etykiety bez odcinka i bez miejsca w warstwie
+		for _, d := range l.placeLabels(lv) {
+			if d.thin {
+				stray = append(stray, d)
+			}
+		}
+		if len(stray) == 0 {
+			break
+		}
+		if round == rounds-2 {
+			stray = stray[:0]
+			for _, r := range lv.routes {
+				if d := r.e.label; d != nil && d.thin {
+					stray = append(stray, d)
+				}
+			}
+		}
+		for d, sp := range saved {
+			d.x, d.textShift = sp.x, sp.shift
+		}
+		for _, d := range stray {
+			d.thin = false
+		}
 	}
-	for d, sp := range saved {
-		d.x, d.textShift = sp.x, sp.shift
-	}
-	for _, d := range failed {
-		d.thin = false
-	}
-	lv.routes = l.routes(lv)
-	l.assignTracks(lv.routes)
-	l.placeLabels(lv)
 	l.roomForLabels(lv)
-	_ = labels
 }
 
 // jogBottom zwraca najniższą wysokość, na której może stać część pozioma odcinka i trasy r: dolny

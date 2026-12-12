@@ -18,6 +18,10 @@
 
 ### Fixed
 
+- Graph layouts (TB, BT): an edge label could be drawn over a neighbouring node. A label first placed on a horizontal
+  segment of its edge could lose that place when edges were straightened again for labels that did not fit, and then
+  stood on the vertical line without room reserved in its rank. Labels without a place now get room in their rank
+  and the round repeats (at most four rounds; LAY-031).
 - Graph layouts: the same source could give a different drawing from run to run (about one run in five for some
   graphs). Aligning the middle branch of a fan pushed neighbours aside in the order of a Go map; the targets are now
   handled in a fixed order. Found while comparing outputs before and after the fixes below on 8,260 fuzzing inputs.
