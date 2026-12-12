@@ -22,6 +22,13 @@
   graphs). Aligning the middle branch of a fan pushed neighbours aside in the order of a Go map; the targets are now
   handled in a fixed order. Found while comparing outputs before and after the fixes below on 8,260 fuzzing inputs.
 
+Found by the fuzzing campaign of 2026-12-12 on commit `3fa032c` (see [test-log.md](test-log.md)):
+
+- Edge labels in large graphs: moving labelled segments apart scanned the segment maps of every edge for every
+  labelled edge; it now uses one flat list, with the same result. A flowchart with 961 labelled edges went from
+  3.0 s to 1.9 s. The 260-byte input that timed out (about 500 labelled edges) gains only about 5 % and still takes
+  4.7 s for SVG and PDF together; its time is spread over the whole layout. `pdf.FuzzRender/a0104dbed017c616`.
+
 Found by the fuzzing campaigns of 2026-12-11 on commits `ef6f02d` and `612bd90` (see [test-log.md](test-log.md)):
 
 - Edge labels in large graphs: the label search tried every position along a horizontal segment against every

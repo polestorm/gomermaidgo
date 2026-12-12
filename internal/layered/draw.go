@@ -2661,6 +2661,9 @@ func setJog(r *edgeRoute, i int, y float64) {
 // równo. Etykieta idzie za odcinkiem; przesunięcie zostaje tylko wtedy, gdy etykieta nie zachodzi
 // na inne linie, pola ani etykiety.
 func (l *layouter) roomForLabels(lv *level) {
+	// Części poziome tras w płaskiej liście zamiast przeglądania map przy każdej trasie z etykietą;
+	// listę odświeża każde przesunięcie, bo setJog zmienia wysokość i bywa, że numerację odcinków.
+	tracks := trackSegs(lv, nil)
 	for pass := 0; pass < 6; pass++ {
 		for _, r := range lv.routes {
 			i := r.labelJog
@@ -2683,24 +2686,18 @@ func (l *layouter) roomForLabels(lv *level) {
 					}
 				}
 			}
-			for _, o := range lv.routes {
-				for k, t := range o.track {
-					if o == r || k+1 >= len(o.pts) || o.flat || (k == 0 && o.side) {
-						continue
-					}
-					ox0, ox1 := math.Min(o.pts[k].x, o.pts[k+1].x), math.Max(o.pts[k].x, o.pts[k+1].x)
-					if ox1 < x0 || ox0 > x1 {
-						continue
-					}
-					if t < now {
-						lo = math.Max(lo, t)
-					} else {
-						hi = math.Min(hi, t)
-					}
+			for _, o := range tracks {
+				if o.r == r || o.x1 < x0 || o.x0 > x1 {
+					continue
+				}
+				if o.t < now {
+					lo = math.Max(lo, o.t)
+				} else {
+					hi = math.Min(hi, o.t)
 				}
 			}
 			y := math.Round((lo + hi) / 2)
-			if math.Abs(y-now) < l.u(2) || hi-lo < d.h+2*l.u(6) || !l.jogFits(lv, r, i, y) {
+			if math.Abs(y-now) < l.u(2) || hi-lo < d.h+2*l.u(6) || !l.jogFitsAmong(lv, r, i, y, tracks) {
 				continue
 			}
 			box := [4]float64{r.labelAt.x - d.w/2, y - d.h/2, r.labelAt.x + d.w/2, y + d.h/2}
@@ -2709,6 +2706,7 @@ func (l *layouter) roomForLabels(lv *level) {
 			}
 			setJog(r, i, y)
 			r.labelAt.y = y
+			tracks = trackSegs(lv, tracks)
 		}
 	}
 }
