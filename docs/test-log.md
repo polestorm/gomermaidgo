@@ -220,3 +220,14 @@ in the queue and started at 20:19: `mermaid`, `pdf` and `png` `FuzzRender` at on
 each (24 core hours per fuzzer), expected end about 02:20 on 2026-12-13. Job built with `fuzzboard/mkjob.sh`
 (coverage instrumentation confirmed by "gathering baseline coverage" in the logs); fuzz cache carried over from the
 `3fa032c` campaign (24,244 files).
+
+### 2026-12-12, `3c90d30`, M5 Pro (running)
+
+The `3a05a7a` campaign ran from 20:19 to 20:40 (21 min wall-clock, 4 processes per fuzzer; `mermaid` 21,435,591,
+`pdf` 6,577,672 and `png` 4,217,324 execs, no failure) and was then paused and withdrawn at the owner's request,
+because `3c90d30` changed the layout code (edge tracks keep clear of ER cardinality markers and open arrowheads). It
+does not count towards the soak time of any release. The `3c90d30` job took its place and started at 20:40:
+`mermaid`, `pdf` and `png` `FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours per fuzzer),
+expected end about 02:40 on 2026-12-13. Job built with `fuzzboard/mkjob.sh` (coverage instrumentation confirmed by
+"gathering baseline coverage" in the logs); fuzz cache carried over from the `3a05a7a` job (29,263 files), whose
+cache is deleted.

@@ -31,6 +31,8 @@ czas zegarowy na NAS-ie, który jest wolniejszy od Maca.
 | 2026-12-12 (w kolejce) | 3fa032c | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | start ok. 14:19, koniec ok. 20:20 |
 | 2026-12-12 | 3fa032c | M5 Pro | trzy cele naraz, po 4 procesy, plan 6 h każdy; 6,0 h zegarowo, 50,0 h rdzenia | błąd: ponad 10 s w `pdf` (ok. 500 etykiet); `mermaid` i `png` pełne 24 h rdzenia bez błędu |
 | 2026-12-12 (biegnie) | 3a05a7a | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | koniec ok. 02:20 2026-12-13; zastąpiła niezaczęte zadanie dla 4d3c892 |
+| 2026-12-12 | 3a05a7a | M5 Pro | trzy cele naraz, po 4 procesy; 21 min zegarowo | wstrzymana i wycofana po zmianie kodu w 3c90d30; bez błędu, nie liczy się do wygrzewania |
+| 2026-12-12 (biegnie) | 3c90d30 | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | koniec ok. 02:40 2026-12-13 |
 
 Od 2026-12-04 kampanie, wydania i przebiegi korpusów zapisuje dziennik [test-log.md](test-log.md) (po angielsku);
 ta tabela zostaje jako streszczenie.
