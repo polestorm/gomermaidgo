@@ -87,6 +87,25 @@ func TestParseSyncReturnsAndCreate(t *testing.T) {
 	}
 }
 
+// Instrukcje po „return”: aktywację kończy osobne zdarzenie, a nie ostatni komunikat bloku.
+// REQ: ZEN-004
+func TestParseStatementsAfterReturn(t *testing.T) {
+	for src, want := range map[string]string{
+		"zenuml\nA.m() {\n  return v\n  B->C: x\n}":                     "*>A:m()+ A-->*:v B->C:x -A",
+		"zenuml\nA.m() {\n  return v\n  B.n() {\n    return w\n  }\n}":  "*>A:m()+ A-->*:v A>B:n()+ B-->A:w- -A",
+		"zenuml\nA.m() {\n  A.n() {\n    return v\n    A->A: x\n  }\n}": "*>A:m()+ A>A:n()+ A-->A:v A->A:x -A -A",
+	} {
+		d, err := Parse(src)
+		if err != nil {
+			t.Errorf("%q: %v", src, err)
+			continue
+		}
+		if got := events(d); got != want {
+			t.Errorf("%q:\n%q\nwant\n%q", src, got, want)
+		}
+	}
+}
+
 // REQ: ZEN-005
 func TestParseControl(t *testing.T) {
 	d, err := Parse("zenuml\nwhile(ok) {\n  A->B: x\n}\nforEach(item) {\n  A->B: y\n}\nif(a) {\n  A->B: 1\n} else if(b) {\n  A->B: 2\n} else {\n  A->B: 3\n}\nopt {\n  A->B: o\n}\npar {\n  A->B: p\n}\ntry {\n  A->B: t\n} catch {\n  A->B: c\n} finally {\n  A->B: f\n}")

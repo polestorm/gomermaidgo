@@ -30,6 +30,12 @@
   graphs). Aligning the middle branch of a fan pushed neighbours aside in the order of a Go map; the targets are now
   handled in a fixed order. Found while comparing outputs before and after the fixes below on 8,260 fuzzing inputs.
 
+Found by the fuzzing campaign of 2026-12-12 on commit `3c90d30` (see [test-log.md](test-log.md)):
+
+- ZenUML: statements after `return` in the block of a call could panic with `index out of range [-1]`, or end the
+  activation of another participant. The activation now ends with the reply only when the reply is the last message of
+  the block, and otherwise at the end of the block (ZEN-004). `mermaid.FuzzRender/f33f25fc4a6d56b4`.
+
 Found by the fuzzing campaign of 2026-12-12 on commit `3fa032c` (see [test-log.md](test-log.md)):
 
 - Edge labels in large graphs: moving labelled segments apart scanned the segment maps of every edge for every

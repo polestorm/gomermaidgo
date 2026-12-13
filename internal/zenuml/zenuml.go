@@ -372,8 +372,13 @@ func (p *parser) callBody(st *stmt, from, to int, variable string, created bool)
 		return nil
 	}
 	if returned {
-		p.d.Events[len(p.d.Events)-1].DeactivateFrom = true
-		return nil
+		// Aktywację zamyka odpowiedź, ale tylko gdy jest ostatnia: po „return” mogą stać dalsze instrukcje,
+		// a ostatni komunikat należy wtedy do kogoś innego albo zamknął już zagnieżdżone wywołanie.
+		e := &p.d.Events[len(p.d.Events)-1]
+		if e.Kind == sequence.EventMessage && e.LineStyle == sequence.Dotted && e.From == to && e.To == from && !e.DeactivateFrom {
+			e.DeactivateFrom = true
+			return nil
+		}
 	}
 	return p.add(sequence.Event{Kind: sequence.EventDeactivate, Line: st.line, Target: to})
 }

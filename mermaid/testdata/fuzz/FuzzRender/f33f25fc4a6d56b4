@@ -1,0 +1,2 @@
+go test fuzz v1
+string("zenuml\nA00000.A{\nA0000.A{\nf.A{\nA00\n}\nreturn\nA->A:\n}\n}")
