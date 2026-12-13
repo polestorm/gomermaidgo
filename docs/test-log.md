@@ -10,6 +10,7 @@ given both as wall-clock time and as core hours (processes × wall-clock time); 
 |---|---|---|---|
 | v0.1.0 | 2026-11-23 | `6f0820b` | none recorded |
 | v0.1.1 | 2026-11-25 | `d719352` | none recorded |
+| v0.2.0 | 2026-12-13 | library code of `e63f04f` | 48.9 core hours on `e63f04f`: `mermaid` and `pdf` 24 core hours each (6 h × 4) without a failure, `png` stopped after 0.9 core hours on a slow input (known limit, owner's decision to release) |
 
 ## Fuzzing
 
@@ -256,3 +257,23 @@ Started at 11:09: `mermaid`, `pdf` and `png` `FuzzRender` at once, 4 processes e
 per fuzzer), expected end about 17:10. Job built with `fuzzboard/mkjob.sh` (coverage instrumentation confirmed by
 "gathering baseline coverage" in the logs); fuzz cache moved from the `3c90d30` job (41,771 files). Candidate for
 release v0.2.0.
+
+### 2026-12-13, `e63f04f`, M5 Pro
+
+Mac mini M5 Pro (darwin/arm64), all three fuzzers at once, 4 processes each, 6 h wall-clock planned for each (24 core
+hours per fuzzer); job built with `fuzzboard/mkjob.sh`, binaries built with `-fuzz` (coverage instrumentation).
+
+| Fuzzer | From–to (CET) | Wall-clock | Processes | Core hours | Execs | New inputs | Result |
+|---|---|---|---|---|---|---|---|
+| `mermaid.FuzzRender` | 11:09–17:09 | 6 h 0 min | 4 | 24.0 | 1,316,618,953 | 1,842 | no failure |
+| `pdf.FuzzRender` | 11:09–17:09 | 6 h 0 min | 4 | 24.0 | 495,726,164 | 949 | no failure |
+| `png.FuzzRender` | 11:09–11:22 | 13 min | 4 | 0.9 | 5,163,435 | 39 | "fuzzing process hung or terminated unexpectedly: exit status 2", worker "deadlocked!" (`47077336d82f90e1`) |
+
+Total: 6.0 h wall-clock, 48.9 core hours, 1,817,508,552 execs, 1 failure.
+
+The failure is an input that ran longer than the worker's limit of about 10 s, not a panic or a wrong output: a
+259-byte `flowchart` whose `&` chains give hundreds of labelled edges. On the owner's Mac it takes 3.7 s, about two thirds
+of it in the layout (placing edge labels); v0.1.1 did not finish it in 110 s. It is the known limit of very dense graphs.
+Owner's decision of 2026-12-13: release v0.2.0 with the limit described, and speed the layout up later. The previous
+`png` campaign ran its full 24 core hours without a failure on `3c90d30`; the only library change since then is the
+ZenUML fix in `e63f04f`. The input is in `png/testdata/fuzz/FuzzRender/` as a regression test.

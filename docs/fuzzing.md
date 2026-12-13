@@ -35,6 +35,7 @@ czas zegarowy na NAS-ie, który jest wolniejszy od Maca.
 | 2026-12-12 (biegnie) | 3c90d30 | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | koniec ok. 02:40 2026-12-13 |
 | 2026-12-12 | 3c90d30 | M5 Pro | trzy cele naraz, po 4 procesy, plan 6 h każdy; 6,0 h zegarowo, 54,3 h rdzenia | błąd: panika w `zenuml` po `return` w bloku (`mermaid`); `pdf` i `png` pełne 24 h rdzenia bez błędu |
 | 2026-12-13 (biegnie) | e63f04f | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | koniec ok. 17:10; kandydat do wydania v0.2.0 |
+| 2026-12-13 | e63f04f | M5 Pro | trzy cele naraz, po 4 procesy, plan 6 h każdy; 6,0 h zegarowo, 48,9 h rdzenia | `mermaid` i `pdf` pełne 24 h rdzenia bez błędu; `png` po 13 min wejście ponad 10 s (bardzo gęsty graf, znane ograniczenie); wydana jako v0.2.0 decyzją właściciela |
 
 Od 2026-12-04 kampanie, wydania i przebiegi korpusów zapisuje dziennik [test-log.md](test-log.md) (po angielsku);
 ta tabela zostaje jako streszczenie.

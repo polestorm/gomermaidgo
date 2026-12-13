@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-13
+
+Known limit: a very dense flowchart (a 260-byte source whose `&` chains give hundreds of labelled edges, within the
+limit of 1000) can take several seconds to lay out; v0.1.1 did not finish such a graph in 110 s. The `png` fuzzer
+stopped on one before its planned time, see [test-log.md](test-log.md).
+
+### Added
+
+- Nine diagram types: `treeView-beta`, `venn-beta`, `cynefin-beta`, `usecase-beta`, `zenuml`, `wardley-beta`,
+  `eventmodeling`, `agentflow` and the `railroad` diagrams (ADR 0011). With them all 33 types of Mermaid 12.2 are drawn.
+- Participant types in sequence diagrams (boundary, control, entity, database, collections, queue).
 
 ### Changed
 

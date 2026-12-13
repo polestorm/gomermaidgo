@@ -122,6 +122,9 @@ Status: early. Drawn: `flowchart`/`graph`, `sequenceDiagram`, `classDiagram`, `s
 syntax and its current limits are listed in [`docs/profile.md`](docs/profile.md); a construct outside it is an error
 with a line number, never a partial drawing.
 
+The library code of v0.2.0 was fuzzed for 48.9 core hours (longest run 6 h wall-clock): no failure in SVG and PDF; the
+PNG run stopped early on a very dense graph that takes seconds to lay out, a known limit ([test log](docs/test-log.md)).
+
 ## Documentation
 
 - [`docs/usage.md`](docs/usage.md): how to use the library and the command.
