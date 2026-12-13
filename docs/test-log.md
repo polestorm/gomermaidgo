@@ -277,3 +277,12 @@ of it in the layout (placing edge labels); v0.1.1 did not finish it in 110 s. It
 Owner's decision of 2026-12-13: release v0.2.0 with the limit described, and speed the layout up later. The previous
 `png` campaign ran its full 24 core hours without a failure on `3c90d30`; the only library change since then is the
 ZenUML fix in `e63f04f`. The input is in `png/testdata/fuzz/FuzzRender/` as a regression test.
+
+### 2026-12-13, `80f5839`, M5 Pro (running)
+
+Started at 17:40 on the Mac mini M5 Pro: `mermaid`, `pdf` and `png` `FuzzRender` at once, 4 processes each, 6 h
+wall-clock each (24 core hours per fuzzer), expected end about 23:40. `80f5839` speeds up label placement and page
+fitting on very dense graphs (the `png` input `47077336d82f90e1` from the v0.2.0 campaign: 3.6 → 0.38 s in the test);
+the drawings are byte-identical. Job built with `fuzzboard/mkjob.sh` (coverage instrumentation confirmed by "gathering
+baseline coverage" in the logs). No fuzz cache was left from earlier jobs, so the campaign starts from the seeds in
+`testdata/fuzz`. M6 and P16 were busy with other projects' campaigns.
