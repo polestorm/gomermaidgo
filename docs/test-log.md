@@ -231,3 +231,28 @@ does not count towards the soak time of any release. The `3c90d30` job took its 
 expected end about 02:40 on 2026-12-13. Job built with `fuzzboard/mkjob.sh` (coverage instrumentation confirmed by
 "gathering baseline coverage" in the logs); fuzz cache carried over from the `3a05a7a` job (29,263 files), whose
 cache is deleted.
+
+### 2026-12-12, `3c90d30`, M5 Pro
+
+Mac mini M5 Pro (darwin/arm64), all three fuzzers at once, 4 processes each, 6 h wall-clock planned for each (24 core
+hours per fuzzer); job built with `fuzzboard/mkjob.sh`, binaries built with `-fuzz` (coverage instrumentation).
+
+| Fuzzer | From–to (CET) | Wall-clock | Processes | Core hours | Execs | New inputs | Result |
+|---|---|---|---|---|---|---|---|
+| `mermaid.FuzzRender` | 20:40–22:15 | 1 h 35 min | 4 | 6.3 | 228,471,977 | 3,552 | panic `index out of range [-1]` in `internal/sequence` (`f33f25fc4a6d56b4`) |
+| `pdf.FuzzRender` | 20:40–02:40 | 6 h 0 min | 4 | 24.0 | 371,282,930 | 4,691 | no failure |
+| `png.FuzzRender` | 20:40–02:41 | 6 h 0 min | 4 | 24.0 | 213,922,141 | 4,265 | no failure |
+
+Total: 6.0 h wall-clock, 54.3 core hours, 813,677,048 execs, 1 failure.
+
+The failure is a ZenUML diagram with statements after `return` in the block of a call: the activation was closed on the
+last event of the block although that event was not the reply, and with a call to itself it was closed twice. Fixed in
+`e63f04f`; the input is in `mermaid/testdata/fuzz/FuzzRender/` as a regression test. The fuzzing count starts again
+from the fixing commit for all three fuzzers.
+
+### 2026-12-13, `e63f04f`, M5 Pro (running)
+
+Started at 11:09: `mermaid`, `pdf` and `png` `FuzzRender` at once, 4 processes each, 6 h wall-clock each (24 core hours
+per fuzzer), expected end about 17:10. Job built with `fuzzboard/mkjob.sh` (coverage instrumentation confirmed by
+"gathering baseline coverage" in the logs); fuzz cache moved from the `3c90d30` job (41,771 files). Candidate for
+release v0.2.0.
