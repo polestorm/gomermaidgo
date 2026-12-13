@@ -225,7 +225,8 @@ func TestCorpusDeterministic(t *testing.T) {
 
 // Dozwolone elementy i atrybuty: podzbiór SVG 1.1, który rysuje każdy renderer.
 var allowedSVG = map[string][]string{
-	"svg":      {"xmlns", "version", "width", "height", "viewBox", "role", "font-family", "font-size"},
+	"svg":      {"xmlns", "xlink", "version", "width", "height", "viewBox", "role", "font-family", "font-size"},
+	"a":        {"href", "target"},
 	"title":    {},
 	"defs":     {},
 	"clipPath": {"id"},
@@ -281,6 +282,12 @@ func checkSVG(t *testing.T, name string, svg []byte) (texts []string) {
 				}
 				if !found {
 					t.Errorf("%s: attribute %s on <%s> is not allowed", name, a.Name.Local, el.Name.Local)
+				}
+				if el.Name.Local == "a" && a.Name.Local == "href" && a.Name.Space != "http://www.w3.org/1999/xlink" {
+					t.Errorf("%s: link address %q is not xlink:href", name, a.Value)
+				}
+				if el.Name.Local == "svg" && a.Name.Local == "xlink" && (a.Name.Space != "xmlns" || a.Value != "http://www.w3.org/1999/xlink") {
+					t.Errorf("%s: attribute %s:%s=%q on <svg> is not the xlink namespace", name, a.Name.Space, a.Name.Local, a.Value)
 				}
 				if a.Name.Local == "d" && !pathSyntax.MatchString(a.Value) {
 					t.Errorf("%s: path data %q uses more than M, L, C with numbers", name, a.Value)

@@ -688,6 +688,10 @@ func (l *layouter) drawLevelContent(lv *level) {
 				} else {
 					l.drawNode(it.node.Shape, it.text, cx, cy, w, h, it.node.Paint, it.node.Variant, it.node.Business)
 				}
+				if ln := it.node.Link; ln.Href != "" {
+					l.sc.Links = append(l.sc.Links, scene.Link{Box: scene.Box{X0: cx - w/2, Y0: cy - h/2, X1: cx + w/2, Y1: cy + h/2},
+						Href: ln.Href, Title: ln.Title, Target: ln.Target})
+				}
 				if a := it.anchor; a != nil {
 					// Łącznik notatki: krótka linia kropkowana między bokami pola i notatki.
 					from := l.point(a.nodeX()+it.anchorSide*a.nodeW()/2, it.y)

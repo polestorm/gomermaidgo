@@ -138,6 +138,35 @@ type Node struct {
 	// Klasa: adnotacja (np. „interface”) i składowe w kolejności ze źródła.
 	Annotation string
 	Members    []Member
+
+	// Link to odsyłacz pola (click … href); pusty Href: pole bez odsyłacza.
+	Link Link
+}
+
+// Link to odsyłacz pola: adres, podpowiedź (pusta: bez podpowiedzi) i okno docelowe (_blank, _self,
+// _parent, _top; puste: bez atrybutu).
+type Link struct{ Href, Title, Target string }
+
+// SafeHref mówi, czy adres może trafić do rysunku jako odsyłacz: adres względny (bez schematu) albo
+// ze schematem http, https lub mailto. Inne schematy (javascript:, data:, file: i pozostałe) odpadają,
+// bo rysunek nie uruchamia skryptów i nie otwiera danych osadzonych w adresie. Adres ze znakiem
+// sterującym albo z białym znakiem na brzegu też odpada: przeglądarki usuwają takie znaki przed
+// odczytaniem schematu, więc "java\tscript:" byłby dla nich schematem javascript.
+func SafeHref(s string) bool {
+	if s == "" || strings.TrimSpace(s) != s {
+		return false
+	}
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r < 0xa0) {
+			return false
+		}
+	}
+	end := strings.IndexAny(s, ":/?#")
+	if end < 0 || s[end] != ':' {
+		return true // bez schematu: adres względny
+	}
+	scheme := strings.ToLower(s[:end])
+	return scheme == "http" || scheme == "https" || scheme == "mailto"
 }
 
 // Member to składowa klasy: atrybut albo metoda. Tekst składowej abstrakcyjnej niesie znaki kursywy.
@@ -401,6 +430,9 @@ func (g *Graph) Dump() string {
 		}
 		if n.Annotation != "" {
 			fmt.Fprintf(&b, "  annotation %q\n", n.Annotation)
+		}
+		if n.Link.Href != "" {
+			fmt.Fprintf(&b, "  link %q title=%q target=%q\n", n.Link.Href, n.Link.Title, n.Link.Target)
 		}
 		for _, m := range n.Members {
 			kind := "attribute"

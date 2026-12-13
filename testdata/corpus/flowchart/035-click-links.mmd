@@ -1,0 +1,12 @@
+%% REQ: FLOW-031
+%% Tytuł: Odsyłacze pól
+%% Sprawdza: click z adresem względnym, href z podpowiedzią i oknem, mailto; adres javascript: i wywołanie funkcji są pomijane.
+flowchart LR
+  Wniosek[Wniosek] --> Ocena{Ocena}
+  Ocena -->|tak| Decyzja([Decyzja])
+  Ocena -->|nie| Kontakt[(Kontakt)]
+  click Wniosek "procedury/wniosek.md#formularz" "Formularz wniosku"
+  click Ocena href "https://example.org/ocena?krok=1&tryb=pełny" "Kryteria & progi" _blank
+  click Decyzja href "javascript:alert(1)"
+  click Kontakt "mailto:biuro@example.org" _self
+  click Wniosek call pokaz()

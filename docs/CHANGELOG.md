@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Clickable flowchart nodes (FLOW-031, ADR 0014): `click A "address"` and `click A href "address"`, with an optional
+  tooltip and target, wrap a transparent rectangle over the node in an SVG `<a>` element (`xlink:href`, tooltip as
+  `<title>`). Relative addresses and `http`, `https` and `mailto` are kept; `javascript:`, `data:` and other schemes are
+  dropped, and callbacks are still ignored. A drawing without `click` is unchanged; PDF and PNG output has no links.
+
 ### Changed
 
 - Graph layouts are faster on very dense graphs. The input on which the `png` fuzzer stopped in the v0.2.0 campaign

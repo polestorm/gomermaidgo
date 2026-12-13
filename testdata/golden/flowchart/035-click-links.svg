@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="561.35" height="174" viewBox="-12 -12 561.35 174" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
+<defs><clipPath id="label-holes-3b8ae1d8"><path d="M-12 -12 L549.35 -12 L549.35 162 L-12 162 M315 12 L315 32 L344.35 32 L344.35 12 M315 111 L315 131 L344.35 131 L344.35 111"/></clipPath></defs>
+<g fill="none" stroke="#3b4754" stroke-width="1.5">
+<path d="M140 43 L175.6 43"/>
+<g clip-path="url(#label-holes-3b8ae1d8)">
+<path d="M272.75 35.24 L286.76 35.24 C290.4 35.24 293.38 32.26 293.38 28.62 L293.38 28.62 C293.38 24.98 296.35 22 299.99 22 L366.95 22"/>
+<path d="M272.75 50.76 L285.38 50.76 C289.77 50.76 293.38 54.36 293.38 58.76 L293.38 113 C293.38 117.4 296.98 121 301.38 121 L377.95 121"/>
+</g>
+</g>
+<g fill="#3b4754">
+<polygon points="184,43 172,37 172,49"/>
+<polygon points="375.35,22 363.35,16 363.35,28"/>
+<polygon points="386.35,121 374.35,115 374.35,127"/>
+</g>
+<g fill="#eef2f7" stroke="#55657a" stroke-width="1.5">
+<rect x="0" y="21" width="140" height="44"/>
+<polygon points="234,8.5 284,43 234,77.5 184,43"/>
+<rect x="375.35" y="0" width="162" height="44" rx="22"/>
+<ellipse cx="456.35" cy="143" rx="70" ry="7"/>
+</g>
+<rect x="386.35" y="99" width="140" height="44" fill="#eef2f7"/>
+<g fill="#eef2f7" stroke="#55657a" stroke-width="1.5">
+<line x1="386.35" y1="99" x2="386.35" y2="143"/>
+<line x1="526.35" y1="99" x2="526.35" y2="143"/>
+<ellipse cx="456.35" cy="99" rx="70" ry="7"/>
+</g>
+<g fill="#1b1f24" text-anchor="middle">
+<text x="70" y="48.6">Wniosek</text>
+<text x="234" y="48.6">Ocena</text>
+<text x="456.35" y="27.6">Decyzja</text>
+<text x="456.35" y="133.6">Kontakt</text>
+<text x="329.68" y="27.6">tak</text>
+<text x="329.68" y="126.6">nie</text>
+</g>
+<a xlink:href="procedury/wniosek.md#formularz"><title>Formularz wniosku</title><rect x="0" y="21" width="140" height="44" fill="#000" fill-opacity="0"/></a>
+<a xlink:href="https://example.org/ocena?krok=1&amp;tryb=pełny" target="_blank"><title>Kryteria &amp; progi</title><rect x="184" y="8.5" width="100" height="69" fill="#000" fill-opacity="0"/></a>
+<a xlink:href="mailto:biuro@example.org" target="_self"><rect x="386.35" y="92" width="140" height="58" fill="#000" fill-opacity="0"/></a>
+</svg>

@@ -362,6 +362,10 @@ func assembleFold(g *graph.Graph, o Options, fit float64, rank map[string]int, c
 		for _, it := range sg.sc.Items {
 			out.Add(shiftItem(it, sg.dx, sg.dy))
 		}
+		for _, ln := range sg.sc.Links {
+			ln.X0, ln.X1, ln.Y0, ln.Y1 = ln.X0+sg.dx, ln.X1+sg.dx, ln.Y0+sg.dy, ln.Y1+sg.dy
+			out.Links = append(out.Links, ln)
+		}
 	}
 	box := func(i int, id string) (scene.Box, bool) {
 		b, ok := segs[i].boxes[id]

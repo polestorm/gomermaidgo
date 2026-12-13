@@ -1,0 +1,11 @@
+flowchart LR
+node Wniosek rect "Wniosek"
+  link "procedury/wniosek.md#formularz" title="Formularz wniosku" target=""
+node Ocena rhombus "Ocena"
+  link "https://example.org/ocena?krok=1&tryb=pełny" title="Kryteria & progi" target="_blank"
+node Decyzja stadium "Decyzja"
+node Kontakt cylinder "Kontakt"
+  link "mailto:biuro@example.org" title="" target="_self"
+edge Wniosek -> Ocena normal none/arrow len=1
+edge Ocena -> Decyzja normal none/arrow len=1 "tak"
+edge Ocena -> Kontakt normal none/arrow len=1 "nie"
