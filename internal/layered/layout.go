@@ -434,9 +434,12 @@ func Layout(g *graph.Graph, o Options) *scene.Scene {
 			return best
 		}
 		// Dopasowanie do strony: kolejne próby z węższymi polami; wygrywa wyraźnie większa skala.
+		// Rysunek, który mieści się na stronie dopiero w skali poniżej minFitScale, jest co najmniej
+		// 20 razy za duży: najwęższe pola (ok. 3,5 raza węższe) i tak nie dadzą czytelnej skali, a każda
+		// próba to pełny układ od nowa (wejście z fuzzingu: sześć układów grafu z setkami krawędzi).
 		bestScale, bestFit := pageScale(best, o.FontSize), 1.0
 		for _, fit := range []float64{0.8, 0.65, 0.5, 0.38, 0.28} {
-			if bestScale >= 1 {
+			if bestScale >= 1 || bestScale < minFitScale {
 				break
 			}
 			sc := layout(g, o, 0, fit)
@@ -471,6 +474,9 @@ func Layout(g *graph.Graph, o Options) *scene.Scene {
 	}
 	return best
 }
+
+// minFitScale: najmniejsza skala strony, przy której dopasowanie do strony próbuje węższych pól (LAY-018).
+const minFitScale = 0.05
 
 // pageScale zwraca skalę, w której rysunek mieści się na stronie A4 z marginesami, w lepszym
 // z dwóch położeń strony (najwyżej 1).
@@ -2312,8 +2318,11 @@ func (l *layouter) position(lv *level) (width, height float64) {
 			}
 			// try przesuwa pola do podanych położeń, rozpychając sąsiadów w ich warstwach; wszystkie
 			// albo żadne. Zwraca, czy się udało.
+			// moves: położenia po próbie; jedna mapa dla wszystkich prób, czyszczona przed każdą (nowa
+			// mapa w każdej próbie dawała przy setkach krawędzi setki megabajtów alokacji).
+			moves := map[*item]float64{}
 			try := func(targets map[*item]float64) bool {
-				moves := map[*item]float64{}
+				clear(moves)
 				for it, x := range targets {
 					moves[it] = x
 				}

@@ -2720,6 +2720,126 @@ func (l *layouter) jogFitsAmong(lv *level, r *edgeRoute, i int, y float64, track
 	return true
 }
 
+// jogCheck to sprawdzenie jogFitsAmong(lv, r, i, y, tracks) dla wielu wysokości y tego samego
+// odcinka (tracks nie może być nil). Pola, etykiety i części poziome, które mogą przeszkodzić, zależą
+// tylko od położenia odcinka w osi x, więc reset wybiera je raz; fits robi dla każdej wysokości to samo
+// ścisłe sprawdzenie, tylko na krótszych listach, więc wynik się nie zmienia. placeLabels pytało
+// o każdą wysokość co u(4) i każde pytanie przeglądało cały rysunek (wejście z fuzzingu: 250 bajtów
+// grafu z łańcuchami &). Listy są używane ponownie, żeby kolejne odcinki nie dokładały alokacji.
+type jogCheck struct {
+	a, b, now, bottom  float64
+	ax, bx, x0, x1     float64
+	ay, minY, maxY, u4 float64
+	nodes, labels      []jogBox
+	others             []float64 // wysokości części poziomych innych krawędzi nad odcinkiem
+}
+
+type jogBox struct {
+	x0, x1, y0, y1 float64
+	end            bool // pole jest końcem krawędzi: jego części pionowe nie dotyczą
+}
+
+// jogNode: pole poziomu z zapasem u(4), policzone raz dla wszystkich odcinków (jogNodes).
+type jogNode struct {
+	it             *item
+	x0, x1, y0, y1 float64
+}
+
+// jogNodes zwraca pola poziomu z zapasem u(4) dla jogCheck.reset, które bez tej listy przeglądało przy
+// każdym odcinku wszystkie punkty pośrednie warstw (tysiące przy kilkudziesięciu polach).
+func (l *layouter) jogNodes(lv *level, out []jogNode) []jogNode {
+	out = out[:0]
+	for _, row := range lv.ranks {
+		for _, it := range row {
+			if it.real() {
+				out = append(out, jogNode{it, it.x - it.w/2 - l.u(4), it.x + it.w/2 + l.u(4), it.y - it.h/2 - l.u(4), it.y + it.h/2 + l.u(4)})
+			}
+		}
+	}
+	return out
+}
+
+func (c *jogCheck) reset(l *layouter, lv *level, r *edgeRoute, i int, tracks []trackSeg, nodes []jogNode, labelled []*edgeRoute) {
+	a, b := r.pts[i], r.pts[i+1]
+	c.ax, c.bx, c.ay = a.x, b.x, a.y
+	c.x0, c.x1 = math.Min(a.x, b.x), math.Max(a.x, b.x)
+	c.now = r.track[i]
+	c.bottom = jogBottom(r, i)
+	c.minY, c.maxY = a.y+l.u(12), l.jogLimit(r, i)-l.u(12)
+	c.u4 = l.u(4)
+	// across: pudełko leży w poprzek osi x odcinka albo jednej z jego części pionowych.
+	across := func(bx0, bx1 float64) bool {
+		return (c.x1 > bx0 && c.x0 < bx1) || (c.ax > bx0 && c.ax < bx1) || (c.bx > bx0 && c.bx < bx1)
+	}
+	c.nodes, c.labels, c.others = c.nodes[:0], c.labels[:0], c.others[:0]
+	for _, n := range nodes {
+		if across(n.x0, n.x1) {
+			c.nodes = append(c.nodes, jogBox{n.x0, n.x1, n.y0, n.y1, n.it == r.e.u || n.it == r.e.v})
+		}
+	}
+	for _, o := range labelled {
+		if o == r {
+			continue
+		}
+		d := o.e.label
+		var cx, cy float64
+		switch {
+		case o.labelAt != nil:
+			cx, cy = o.labelAt.x, o.labelAt.y
+		case !d.thin:
+			cx, cy = d.x+d.textShift, d.y
+		default:
+			continue
+		}
+		bx0, bx1, by0, by1 := cx-d.w/2-l.u(2), cx+d.w/2+l.u(2), cy-d.h/2-l.u(2), cy+d.h/2+l.u(2)
+		if across(bx0, bx1) {
+			c.labels = append(c.labels, jogBox{bx0, bx1, by0, by1, false})
+		}
+	}
+	for _, o := range tracks {
+		if o.r != r && o.x1 >= c.x0 && o.x0 <= c.x1 && math.Abs(o.t-c.now) > 0.01 {
+			c.others = append(c.others, o.t)
+		}
+	}
+}
+
+// blocked mówi, czy pudełko n zatrzymuje część poziomą na wysokości y albo którąś z części pionowych.
+func (c *jogCheck) blocked(n jogBox, y float64) bool {
+	if y > n.y0 && y < n.y1 && c.x1 > n.x0 && c.x0 < n.x1 {
+		return true
+	}
+	if n.end {
+		return false
+	}
+	if c.ax > n.x0 && c.ax < n.x1 && math.Max(c.ay, n.y0) < math.Min(y, n.y1) {
+		return true
+	}
+	return c.bx > n.x0 && c.bx < n.x1 && math.Max(y, n.y0) < math.Min(c.bottom, n.y1)
+}
+
+func (c *jogCheck) fits(y float64) bool {
+	if y < c.minY || y > c.maxY {
+		return false
+	}
+	for _, n := range c.nodes {
+		if c.blocked(n, y) {
+			return false
+		}
+	}
+	for _, n := range c.labels {
+		if c.blocked(n, y) {
+			return false
+		}
+	}
+	lo, hi := math.Min(c.now, y), math.Max(c.now, y)
+	for _, t := range c.others {
+		if t >= lo-c.u4 && t <= hi+c.u4 {
+			return false
+		}
+	}
+	return true
+}
+
 // setJog stawia część poziomą odcinka i trasy r na wysokości y. Gdy schodzi ona poniżej dolnego końca
 // odcinka (krawędź biegnie dalej prosto w dół), ten koniec przestaje być potrzebny: odcinek kończy się
 // na końcu prostej.
@@ -2925,12 +3045,26 @@ func (l *layouter) placeLabels(lv *level) []*item {
 	}
 	var candSegs []seg
 	var tracks []trackSeg
+	var check jogCheck
+	// Pola nie ruszają się w placeLabels, a trasy z etykietami to stała część lv.routes.
+	jogNodes := l.jogNodes(lv, nil)
+	var labelled []*edgeRoute
+	for _, r := range lv.routes {
+		if r.e.label != nil {
+			labelled = append(labelled, r)
+		}
+	}
+	// segRange: odcinki trasy leżą w segs jeden za drugim, od segRange[r][0] do segRange[r][1]; bez tego szukanie
+	// odcinków jednej etykiety przeglądało wszystkie odcinki rysunku (setki etykiet × tysiące odcinków).
+	segRange := map[*edgeRoute][2]int{}
 	rebuild := func() {
 		segs = segs[:0]
 		for _, r := range lv.routes {
+			from := len(segs)
 			l.routeSegs(r, func(a, b routePoint, horizontal bool, jog int) {
 				segs = append(segs, seg{r, a, b, horizontal, jog, math.Min(a.x, b.x), math.Min(a.y, b.y), math.Max(a.x, b.x), math.Max(a.y, b.y)})
 			})
+			segRange[r] = [2]int{from, len(segs)}
 		}
 		index()
 		tracks = trackSegs(lv, tracks)
@@ -2973,7 +3107,7 @@ func (l *layouter) placeLabels(lv *level) []*item {
 		}
 		return obs, ss
 	}
-	var nearObs, wideObs, others, wideOthers []rect
+	var nearObs, wideObs, others, wideOthers, rankBoxes []rect
 	var nearSegs, wideSegs []seg
 	type blocker struct {
 		o rect
@@ -2995,8 +3129,10 @@ func (l *layouter) placeLabels(lv *level) []*item {
 	var failed []*item
 	placed := map[*edgeRoute]rect{}
 	// Etykiety stojące w warstwach (jeszcze nie postawione albo bez miejsca) też są przeszkodami.
-	inRank := func(skip *edgeRoute) []rect {
-		var out []rect
+	// Lista trafia do out (używanej ponownie): nowa lista dla każdego odcinka każdej etykiety dawała
+	// przy setkach etykiet ponad gigabajt alokacji i większość czasu odśmiecania.
+	inRank := func(skip *edgeRoute, out []rect) []rect {
+		out = out[:0]
 		for _, r := range lv.routes {
 			if r == skip || r.e.label == nil {
 				continue
@@ -3016,8 +3152,8 @@ func (l *layouter) placeLabels(lv *level) []*item {
 			continue
 		}
 		var own []seg
-		for _, s := range segs {
-			if s.r == r && s.horizontal {
+		for _, s := range segs[segRange[r][0]:segRange[r][1]] {
+			if s.horizontal {
 				own = append(own, s)
 			}
 		}
@@ -3048,8 +3184,9 @@ func (l *layouter) placeLabels(lv *level) []*item {
 			// odcinek może zejść (jogFits), gdy przy torze etykieta zahacza o pole albo linię.
 			ys := []float64{s.a.y}
 			if s.jog >= 0 {
+				check.reset(l, lv, r, s.jog, tracks, jogNodes, labelled)
 				for y := s.a.y + l.u(4); y <= l.jogLimit(r, s.jog)-l.u(12); y += l.u(4) {
-					if l.jogFitsAmong(lv, r, s.jog, y, tracks) {
+					if check.fits(y) {
 						ys = append(ys, y)
 					}
 				}
@@ -3061,7 +3198,8 @@ func (l *layouter) placeLabels(lv *level) []*item {
 			// wszystkie etykiety, a każda wysokość przeglądała wszystkie odcinki (wejście z fuzzingu:
 			// 300 bajtów grafu z setkami etykiet, ok. 6 s).
 			wide := rect{lo - d.w/2, ys[0] - d.h/2, hi + d.w/2, ys[len(ys)-1] + d.h/2}
-			wideOthers = inBand(wide, inRank(r), wideOthers)
+			rankBoxes = inRank(r, rankBoxes)
+			wideOthers = inBand(wide, rankBoxes, wideOthers)
 			mw := l.u(2) + 1
 			candSegs = segsNear(wide.y0-mw, wide.y1+mw, candSegs)
 			wideObs, wideSegs = nearby(wide, r, obstacles, candSegs, wideObs, wideSegs)

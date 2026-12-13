@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Graph layouts are faster on very dense graphs. The input on which the `png` fuzzer stopped in the v0.2.0 campaign
+  (`47077336d82f90e1`, a 250-byte flowchart with `&` chains) takes 0.76 s with the command-line tool instead of 7.2 s,
+  and 0.38 s instead of 3.6 s in the `png` test. Label placement checks each horizontal edge part against the nodes,
+  labels and tracks that can reach it, chosen once per part instead of once per tried height; the lists of labels and
+  of a route's segments are no longer rebuilt for every label; and a map of trial moves is reused. The drawings are
+  the same byte for byte: the golden files, the gallery and 418 fuzzing and random inputs give identical SVG.
+- Page fitting (LAY-018) skips the trials with narrower fields when the drawing would fit on the page only below
+  scale 0.05 (at least 20 times too large): even the narrowest fields cannot make it readable, and each trial is a
+  full layout. No golden file or gallery image changes.
+
 ## v0.2.0 — 2026-12-13
 
 Known limit: a very dense flowchart (a 260-byte source whose `&` chains give hundreds of labelled edges, within the
