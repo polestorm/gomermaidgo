@@ -37,6 +37,8 @@ czas zegarowy na NAS-ie, który jest wolniejszy od Maca.
 | 2026-12-13 (biegnie) | e63f04f | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | koniec ok. 17:10; kandydat do wydania v0.2.0 |
 | 2026-12-13 | e63f04f | M5 Pro | trzy cele naraz, po 4 procesy, plan 6 h każdy; 6,0 h zegarowo, 48,9 h rdzenia | `mermaid` i `pdf` pełne 24 h rdzenia bez błędu; `png` po 13 min wejście ponad 10 s (bardzo gęsty graf, znane ograniczenie); wydana jako v0.2.0 decyzją właściciela |
 | 2026-12-13 (biegnie) | 80f5839 | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy (24 h rdzenia na cel) | koniec ok. 23:40; przyspieszenie układu gęstych grafów |
+| 2026-12-13 | 80f5839 | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy; 6,0 h zegarowo, 24 h rdzenia na cel | bez błędów; `png` pierwszy raz pełny plan od przyspieszenia gęstych grafów |
+| 2026-12-14 | 5ef368e (gałąź click-links) | M5 Pro | trzy cele naraz, po 4 procesy, 6 h każdy; 6,0 h zegarowo, 24 h rdzenia na cel | bez błędów; odsyłacze pól (ADR 0014) |
 
 Od 2026-12-04 kampanie, wydania i przebiegi korpusów zapisuje dziennik [test-log.md](test-log.md) (po angielsku);
 ta tabela zostaje jako streszczenie.

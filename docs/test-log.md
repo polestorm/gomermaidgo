@@ -286,3 +286,30 @@ fitting on very dense graphs (the `png` input `47077336d82f90e1` from the v0.2.0
 the drawings are byte-identical. Job built with `fuzzboard/mkjob.sh` (coverage instrumentation confirmed by "gathering
 baseline coverage" in the logs). No fuzz cache was left from earlier jobs, so the campaign starts from the seeds in
 `testdata/fuzz`. M6 and P16 were busy with other projects' campaigns.
+
+### 2026-12-13/14, `80f5839`, M5 Pro (finished)
+
+Mac mini M5 Pro, 2026-12-13 17:40 – 23:40, 6.0 h wall-clock, all three fuzzers at once with 4 processes each:
+24 core hours (6 h × 4) per fuzzer. No failures; the job stopped on its planned time.
+
+| Fuzzer | Executions | New inputs | Result |
+|---|---|---|---|
+| `mermaid` `FuzzRender` | 1,143,070,649 | 7,623 | PASS |
+| `pdf` `FuzzRender` | 388,873,894 | 6,044 | PASS |
+| `png` `FuzzRender` | 203,728,929 | 5,249 | PASS |
+
+The `png` fuzzer, which stopped after 13 minutes on `e63f04f` (v0.2.0) on a very dense graph, now ran the full plan.
+No new seeds to add. The job's fuzz cache was removed.
+
+### 2026-12-14, `5ef368e` (branch `click-links`), M5 Pro (finished)
+
+Campaign for clickable flowchart nodes (`click … href`, ADR 0014), submitted with `fuzzboard submit`. Mac mini M5 Pro,
+2026-12-14 01:40 – 07:40, 6.0 h wall-clock, 4 processes per fuzzer: 24 core hours (6 h × 4) per fuzzer. No failures.
+
+| Fuzzer | Executions | New inputs | Result |
+|---|---|---|---|
+| `mermaid` `FuzzRender` | 1,097,880,976 | 7,483 | PASS |
+| `pdf` `FuzzRender` | 405,665,342 | 6,162 | PASS |
+| `png` `FuzzRender` | 204,582,416 | 5,425 | PASS |
+
+No new seeds to add. The job's fuzz cache was removed.
