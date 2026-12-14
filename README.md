@@ -122,8 +122,9 @@ Status: early. Drawn: `flowchart`/`graph`, `sequenceDiagram`, `classDiagram`, `s
 syntax and its current limits are listed in [`docs/profile.md`](docs/profile.md); a construct outside it is an error
 with a line number, never a partial drawing.
 
-The library code of v0.3.0 was fuzzed for 72 core hours (longest run 6 h wall-clock) without a failure in SVG, PDF
-and PNG ([test log](docs/test-log.md)).
+The library code of v0.3.1 was fuzzed for 48.3 core hours (longest run 7.2 h wall-clock): SVG for 24 core hours without
+a failure, while the PDF and PNG runs stopped after 11.6 and 12.7 core hours, each on a dense graph that takes several
+seconds to draw ([test log](docs/test-log.md)).
 
 ## Documentation
 

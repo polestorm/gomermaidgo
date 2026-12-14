@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.3.1 — 2026-12-14
+
+Known limit, unchanged from v0.3.0: a very dense flowchart can take several seconds to draw. The `pdf` and `png` fuzzers
+each stopped on such an input before their planned time (a 240-byte source took about 7.5 s and a 164-byte one about
+3 s in the tests), see [test-log.md](test-log.md).
 
 ### Changed
 

@@ -12,6 +12,7 @@ given both as wall-clock time and as core hours (processes × wall-clock time); 
 | v0.1.1 | 2026-11-25 | `d719352` | none recorded |
 | v0.2.0 | 2026-12-13 | library code of `e63f04f` | 48.9 core hours on `e63f04f`: `mermaid` and `pdf` 24 core hours each (6 h × 4) without a failure, `png` stopped after 0.9 core hours on a slow input (known limit, owner's decision to release) |
 | v0.3.0 | 2026-12-14 | library code of `5ef368e` | 72 core hours on `5ef368e`: `mermaid`, `pdf` and `png` 24 core hours each (6 h × 4) without a failure; also 72 core hours without a failure on `80f5839` (the layout speed-up alone) |
+| v0.3.1 | 2026-12-14 | library code of `3558825` | 48.3 core hours on `3558825`: `mermaid` 24 core hours without a failure; `pdf` and `png` stopped after 11.6 and 12.7 core hours, each on a slow input (known limit, owner's decision to release) |
 
 ## Fuzzing
 
@@ -341,3 +342,8 @@ slowness is not new. Measured on the owner's MacBook Air M4 with plain `go test`
 - `png` `8ae466155dc78be5` (164 bytes): 3.0 s; the drawing is 5493 × 10834 px, and most of the time is PNG encoding.
 
 Both inputs were added to `testdata/fuzz`. The job's fuzz cache was removed.
+
+### 2026-12-14, release v0.3.1
+
+The library code is that of `3558825` (entry above). Since then only documentation and the two new seeds have changed.
+The owner decided to release with the two slow inputs as a known limit, because v0.3.0 is equally slow on them.
