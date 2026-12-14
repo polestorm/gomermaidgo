@@ -320,3 +320,24 @@ No new seeds to add. The job's fuzz cache was removed.
 Released from the merge of the branch `click-links` into `main`; its library code is that of `5ef368e`, which was
 fuzzed for 72 core hours without a failure (entry above), on top of 72 core hours without a failure on `80f5839`. Since
 `5ef368e` only documentation has changed.
+
+### 2026-12-14, `3558825`, pgx1 (finished, two slow inputs)
+
+Campaign for the look of linked labels (ADR 0015), submitted with `fuzzboard submit`. pgx1 (linux/arm64, GB10),
+start 2026-12-14 11:45, 6 processes per fuzzer (18 in total, so core hours are wall-clock × 6 × 10/18), planned
+7 h 12 min wall-clock each (24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 11:45–18:57 | 24.0 | 1,959,495,454 | 8,162 | PASS |
+| `pdf` `FuzzRender` | 11:45–15:13 | 11.6 | 216,487,089 | 5,625 | stopped: time limit of one input (`afec771c9df3264e`) |
+| `png` `FuzzRender` | 11:45–15:34 | 12.7 | 150,640,140 | 4,948 | stopped: time limit of one input (`8ae466155dc78be5`) |
+
+Both inputs are dense flowcharts with `&` chains and without links. They finish, but slowly, and the fuzzer's worker
+gave up waiting (`panic: deadlocked!`). v0.3.0 draws both to the same SVG, byte for byte, in the same time, so the
+slowness is not new. Measured on the owner's MacBook Air M4 with plain `go test`:
+
+- `pdf` `afec771c9df3264e` (240 bytes, 932 text elements): 7.2–7.5 s, about three quarters of it in the layout.
+- `png` `8ae466155dc78be5` (164 bytes): 3.0 s; the drawing is 5493 × 10834 px, and most of the time is PNG encoding.
+
+Both inputs were added to `testdata/fuzz`. The job's fuzz cache was removed.
