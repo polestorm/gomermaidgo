@@ -64,5 +64,6 @@
 <text x="81" y="695.6">Zwolnienie</text>
 </g>
 <text x="312" y="702.6" text-anchor="middle" fill="#ffffff">Rejestr niezgodności</text>
+<line x1="237.74" y1="705.6" x2="386.26" y2="705.6" stroke="#ffffff" stroke-width="1"/>
 <a xlink:href="https://example.org/rejestr"><rect x="209.5" y="661" width="205" height="58" fill="#000" fill-opacity="0"/></a>
 </svg>

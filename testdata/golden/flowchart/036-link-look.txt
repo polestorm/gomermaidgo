@@ -1,0 +1,22 @@
+flowchart TB
+node Start stadium "Wniosek"
+  link "wniosek.md" title="" target=""
+node Opis rect "Opis w dwóch\nwierszach"
+  link "opis.md" title="" target=""
+node Marks rect "Tekst **pogrubiony** i *pochylony*"
+  link "opis.md#marks" title="" target=""
+node Emoji rect "Zakup 🛒 biletu"
+  link "zakup.md" title="" target=""
+node Own rect "Kolor autora" paint[fill=#fde8e8 color=#b42318]
+  link "autor.md" title="" target=""
+node Dark rect "Ciemne pole" paint[fill=#123a63]
+  link "ciemne.md" title="" target=""
+node Plain rect "Bez odsyłacza"
+node Dropped rect "Adres pominięty"
+edge Start -> Opis normal none/arrow len=1
+edge Opis -> Marks normal none/arrow len=1
+edge Opis -> Emoji normal none/arrow len=1
+edge Marks -> Own normal none/arrow len=1
+edge Marks -> Dark normal none/arrow len=1
+edge Emoji -> Plain normal none/arrow len=1
+edge Emoji -> Dropped normal none/arrow len=1

@@ -674,8 +674,8 @@ func (l *layouter) drawLevelContent(lv *level) {
 				if l.o.boxes != nil {
 					l.o.boxes[it.node.ID] = scene.Box{X0: cx - w/2, Y0: cy - h/2, X1: cx + w/2, Y1: cy + h/2}
 				}
+				from := len(l.sc.Items)
 				if it.node.Shape == graph.Entity || it.node.Shape == graph.Class || it.node.Shape == graph.Requirement {
-					from := len(l.sc.Items)
 					if it.node.Shape != graph.Entity {
 						l.drawClass(it.node, cx, cy, w, h)
 					} else {
@@ -690,7 +690,12 @@ func (l *layouter) drawLevelContent(lv *level) {
 				}
 				if ln := it.node.Link; ln.Href != "" {
 					l.sc.Links = append(l.sc.Links, scene.Link{Box: scene.Box{X0: cx - w/2, Y0: cy - h/2, X1: cx + w/2, Y1: cy + h/2},
-						Href: ln.Href, Title: ln.Title, Target: ln.Target})
+						Href: ln.Href, Title: ln.Title, Target: ln.Target, KeepColor: it.node.Paint.Color != ""})
+					for i := from; i < len(l.sc.Items); i++ {
+						if l.sc.Items[i].Kind == scene.Text {
+							l.sc.Items[i].Link = len(l.sc.Links)
+						}
+					}
 				}
 				if a := it.anchor; a != nil {
 					// Łącznik notatki: krótka linia kropkowana między bokami pola i notatki.

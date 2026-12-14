@@ -77,6 +77,9 @@ type Item struct {
 	// przy przezroczystym nie jest malowany, tylko wycina linie leżące pod nim (Ordered, Cut), więc
 	// podpis stoi na tym, na czym leży cały rysunek, a nie na białej plamie.
 	Knockout bool
+	// Link to numer odsyłacza w Scene.Links liczony od 1, gdy tekst jest podpisem pola z odsyłaczem;
+	// 0 = zwykły element. Po nim podpis dostaje w SVG wygląd odsyłacza.
+	Link int
 }
 
 // Scene to cały rysunek.
@@ -101,6 +104,7 @@ type Scene struct {
 type Link struct {
 	Box
 	Href, Title, Target string
+	KeepColor           bool // kolor podpisu nadał autor: wygląd odsyłacza to samo podkreślenie
 }
 
 // Tone to para kolorów jednego elementu: obrys i wypełnienie.

@@ -140,7 +140,9 @@ work, FLOW-022), `interpolate`, `flowchart-elk`.
 - `click A "address"` and `click A href "address"` (with an optional tooltip and target) make the node a link
   in SVG (ADR 0014); only relative addresses and `http`, `https` and `mailto` are kept, other schemes such as
   `javascript:` are dropped, and callbacks (`click A f`, `click A call f()`) are ignored, since nothing runs scripts.
-  PDF and PNG output has no links;
+  The label of a linked node is blue and underlined (ADR 0015); a text colour set by the author (`color`) is kept, and
+  so is the label colour on a fill on which blue would be hard to read, with the underline alone marking the link.
+  PDF and PNG output has no links and no link look;
 - the tags `<b>`, `<strong>`, `<i>` and `<em>` in a flowchart label give bold and italic, also when they
   span a line break; other HTML tags are drawn as text (the reference renderer removes them);
 - Markdown text may span several source lines, and a line end is a text line break; emphasis must be

@@ -242,33 +242,14 @@ func (th theme) apply(sc *scene.Scene) {
 	if page == "" {
 		page = "#ffffff"
 	}
-	// Kolejność malowania: warstwy, a w warstwie kolejność dodania.
-	order := make([]int, len(sc.Items))
-	for i := range order {
-		order[i] = i
-	}
-	sort.SliceStable(order, func(a, b int) bool { return sc.Items[order[a]].Layer < sc.Items[order[b]].Layer })
+	order := paintOrder(sc)
 	light, dark := th.color("#1b1f24", false, false), th.color("#ffffff", false, false)
 	for at, i := range order {
 		it := &sc.Items[i]
 		if it.Kind != scene.Text || it.Fill == "" {
 			continue
 		}
-		b := it.Bounds()
-		cx, cy := (b.X0+b.X1)/2, (b.Y0+b.Y1)/2
-		under := page
-		for _, k := range order[:at] {
-			o := sc.Items[k]
-			if o.Kind == scene.Text || o.Kind == scene.Line || o.Kind == scene.Polyline || o.Role == "shadow" || o.Fill == "" || o.Fill == "none" {
-				continue
-			}
-			if o.FillOpacity > 0 && o.FillOpacity < 0.5 {
-				continue
-			}
-			if ob := o.Bounds(); cx >= ob.X0 && cx <= ob.X1 && cy >= ob.Y0 && cy <= ob.Y1 {
-				under = o.Fill
-			}
-		}
+		under := fillUnder(sc, order[:at], *it, page)
 		if contrast(it.Fill, under) >= 3 {
 			continue
 		}
@@ -278,4 +259,34 @@ func (th theme) apply(sc *scene.Scene) {
 			it.Fill = dark
 		}
 	}
+}
+
+// paintOrder zwraca numery elementów w kolejności malowania: warstwy, a w warstwie kolejność dodania.
+func paintOrder(sc *scene.Scene) []int {
+	order := make([]int, len(sc.Items))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(a, b int) bool { return sc.Items[order[a]].Layer < sc.Items[order[b]].Layer })
+	return order
+}
+
+// fillUnder zwraca kolor, na którym stoi środek tekstu: wypełnienie ostatniego kształtu spośród
+// namalowanych przed nim (below, w kolejności malowania), a bez takiego kształtu kolor strony.
+func fillUnder(sc *scene.Scene, below []int, text scene.Item, page string) string {
+	b := text.Bounds()
+	cx, cy := (b.X0+b.X1)/2, (b.Y0+b.Y1)/2
+	for k := len(below) - 1; k >= 0; k-- {
+		o := &sc.Items[below[k]]
+		if o.Kind == scene.Text || o.Kind == scene.Line || o.Kind == scene.Polyline || o.Role == "shadow" || o.Fill == "" || o.Fill == "none" {
+			continue
+		}
+		if o.FillOpacity > 0 && o.FillOpacity < 0.5 {
+			continue
+		}
+		if ob := o.Bounds(); cx >= ob.X0 && cx <= ob.X1 && cy >= ob.Y0 && cy <= ob.Y1 {
+			return o.Fill
+		}
+	}
+	return page
 }

@@ -701,6 +701,7 @@ func Render(source string, opts ...Option) ([]byte, error) {
 	for _, o := range opts {
 		o(&c)
 	}
+	markLinks(sc)
 	if !c.emojiText {
 		outlineFallback(sc)
 	}

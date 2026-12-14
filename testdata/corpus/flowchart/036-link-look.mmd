@@ -1,0 +1,20 @@
+%% REQ: FLOW-032
+%% Tytuł: Wygląd podpisów pól z odsyłaczami
+%% Sprawdza: niebieski podkreślony podpis (także w kilku wierszach i z wyróżnieniami), kolor autora i ciemne wypełnienie (samo podkreślenie), pole z pominiętym adresem bez oznaczenia.
+flowchart TD
+  Start([Wniosek]) --> Opis["Opis w dwóch<br>wierszach"]
+  Opis --> Marks["`Tekst **pogrubiony** i *pochylony*`"]
+  Opis --> Emoji[Zakup 🛒 biletu]
+  Marks --> Own[Kolor autora]
+  Marks --> Dark[Ciemne pole]
+  Emoji --> Plain[Bez odsyłacza]
+  Emoji --> Dropped[Adres pominięty]
+  style Own fill:#fde8e8,color:#b42318
+  style Dark fill:#123a63
+  click Start "wniosek.md"
+  click Opis "opis.md"
+  click Marks "opis.md#marks"
+  click Emoji "zakup.md"
+  click Own "autor.md"
+  click Dark "ciemne.md"
+  click Dropped "javascript:alert(1)"

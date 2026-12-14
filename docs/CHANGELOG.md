@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Labels of linked flowchart nodes look like links in SVG (FLOW-032, ADR 0015): blue and underlined, light blue in the
+  dark theme. A text colour set by the author is kept, and so is the label colour on a fill on which blue would have a
+  contrast below 4.5; the underline alone marks the link there. Node sizes and the layout do not change. Drawings
+  without links, and PDF and PNG output, are unchanged.
+
 ## v0.3.0 — 2026-12-14
 
 ### Added

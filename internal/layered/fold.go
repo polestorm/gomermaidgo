@@ -360,6 +360,9 @@ func assembleFold(g *graph.Graph, o Options, fit float64, rank map[string]int, c
 		Margin: segs[0].sc.Margin, Background: segs[0].sc.Background}
 	for _, sg := range segs {
 		for _, it := range sg.sc.Items {
+			if it.Link > 0 {
+				it.Link += len(out.Links) // odsyłacze kawałka trafiają za odsyłacze poprzednich
+			}
 			out.Add(shiftItem(it, sg.dx, sg.dy))
 		}
 		for _, ln := range sg.sc.Links {
