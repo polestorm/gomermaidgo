@@ -102,12 +102,13 @@ var shapes = []struct {
 }
 
 type parser struct {
-	g     *graph.Graph
-	stack []string // otwarte podgrafy
-	auto  int
-	acc   syntax.Accessibility
-	lanes bool     // nagłówek swimlane-beta: diagram torów
-	tail  []string // ostatnia grupa węzłów poprzedniego łańcucha (linia zaczęta od krawędzi)
+	g      *graph.Graph
+	stack  []string // otwarte podgrafy
+	auto   int
+	acc    syntax.Accessibility
+	lanes  bool     // nagłówek swimlane-beta: diagram torów
+	tail   []string // ostatnia grupa węzłów poprzedniego łańcucha (linia zaczęta od krawędzi)
+	clicks []click  // odsyłacze pól (click … href), nadawane po rozbiorze
 }
 
 func (p *parser) scope() string {
@@ -272,6 +273,7 @@ func Parse(source string) (*graph.Graph, error) {
 	if err := p.g.Finish(); err != nil {
 		return nil, err
 	}
+	p.applyClicks()
 	if p.g.Layout == "swimlanes" {
 		// Tor jest pasem przez cały rysunek: nie da się go zagnieździć ani do niego poprowadzić krawędzi.
 		for _, e := range p.g.Edges {
@@ -343,7 +345,7 @@ func (p *parser) statement(s string, line int) error {
 		p.g.Subgraph(p.scope()).Direction = d
 		return nil
 	case word == "click":
-		return nil // odnośniki i wywołania nie mają znaczenia na rysunku statycznym
+		return p.click(rest, line)
 	case word == "classDef" || word == "style" || word == "linkStyle":
 		m := styleHead.FindStringSubmatch(rest)
 		if m == nil {

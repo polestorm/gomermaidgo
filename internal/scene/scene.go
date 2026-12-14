@@ -91,6 +91,16 @@ type Scene struct {
 	// Classes: elementy SVG dostają atrybut class z rolą (node, edge, edge-label…), żeby strona
 	// osadzająca rysunek mogła go stylować własnym CSS. Domyślnie wyłączone: plik jest mniejszy.
 	Classes bool
+	// Links to odsyłacze pól: obszary klikalne nad rysunkiem, w kolejności dodania.
+	Links []Link
+}
+
+// Link to odsyłacz pola: prostokąt obejmujący pole (kształt i podpis), adres, podpowiedź i okno
+// docelowe. W SVG staje się elementem <a> z przezroczystym prostokątem nad rysunkiem, więc rysunek
+// bez odsyłaczy jest taki sam jak dotąd, a pole z odsyłaczem ma jeden obszar do kliknięcia.
+type Link struct {
+	Box
+	Href, Title, Target string
 }
 
 // Tone to para kolorów jednego elementu: obrys i wypełnienie.
@@ -494,6 +504,10 @@ func (s *Scene) SVG() []byte {
 
 	var b strings.Builder
 	b.WriteString(`<svg xmlns="http://www.w3.org/2000/svg" version="1.1"`)
+	if len(s.Links) > 0 {
+		// SVG 1.1 zapisuje adres odsyłacza w xlink:href; rysunek bez odsyłaczy zostaje bez tej przestrzeni nazw.
+		attr(&b, "xmlns:xlink", "http://www.w3.org/1999/xlink")
+	}
 	attr(&b, "width", num(w))
 	attr(&b, "height", num(h))
 	attr(&b, "viewBox", num(x0)+" "+num(y0)+" "+num(w)+" "+num(h))
@@ -704,6 +718,29 @@ func (s *Scene) SVG() []byte {
 	closeClip()
 	if inRun {
 		b.WriteString("</g>\n")
+	}
+	// Odsyłacze na końcu, nad wszystkim: kształt i podpis pola leżą w różnych warstwach, więc element
+	// <a> obejmuje przezroczysty prostokąt pola. Wypełnienie z zerowym kryciem (a nie "none") łapie
+	// kliknięcia w całym prostokącie (pointer-events: visiblePainted).
+	for _, ln := range s.Links {
+		b.WriteString("<a")
+		attr(&b, "xlink:href", ln.Href)
+		attr(&b, "target", ln.Target)
+		b.WriteString(">")
+		if ln.Title != "" {
+			b.WriteString("<title>")
+			b.WriteString(Escape(ln.Title))
+			b.WriteString("</title>")
+		}
+		b.WriteString("<rect")
+		s.class(&b, "node-link")
+		attr(&b, "x", num(ln.X0))
+		attr(&b, "y", num(ln.Y0))
+		attr(&b, "width", num(ln.Width()))
+		attr(&b, "height", num(ln.Height()))
+		attr(&b, "fill", "#000")
+		attr(&b, "fill-opacity", "0")
+		b.WriteString("/></a>\n")
 	}
 	b.WriteString("</svg>\n")
 	return []byte(b.String())

@@ -137,7 +137,10 @@ work, FLOW-022), `interpolate`, `flowchart-elk`.
 - a node identifier consists of letters, digits and underscores, with a hyphen or a dot between them;
 - style properties other than the five honoured ones (font, rounded corners, transitions) are ignored; an invalid
   value of an honoured property is an error. With a dark fill, the text colour has to be given explicitly (`color`);
-- `click` is accepted and ignored: a static drawing has no links;
+- `click A "address"` and `click A href "address"` (with an optional tooltip and target) make the node a link
+  in SVG (ADR 0014); only relative addresses and `http`, `https` and `mailto` are kept, other schemes such as
+  `javascript:` are dropped, and callbacks (`click A f`, `click A call f()`) are ignored, since nothing runs scripts.
+  PDF and PNG output has no links;
 - the tags `<b>`, `<strong>`, `<i>` and `<em>` in a flowchart label give bold and italic, also when they
   span a line break; other HTML tags are drawn as text (the reference renderer removes them);
 - Markdown text may span several source lines, and a line end is a text line break; emphasis must be

@@ -8,6 +8,7 @@ node zlom rect "Złomowanie" in=dzial-jakosci paint[fill=#fde8e8 stroke=#b42318 
 node kontrola rect "Ponowna kontrola" in=dzial-jakosci
 node zwolnienie stadium "Zwolnienie" paint[fill=#e6f4ea stroke=#1e7b34]
 node rejestr cylinder "Rejestr niezgodności" paint[fill=#1f3a5f stroke=#1f3a5f color=#ffffff]
+  link "https://example.org/rejestr" title="" target=""
 edge wykrycie-1 -> izolacja.a normal none/arrow len=1 paint[stroke=#55657a]
 edge izolacja.a -> ocena normal none/arrow len=1 paint[stroke=#55657a]
 edge ocena -> naprawa normal none/arrow len=1 "naprawa możliwa" paint[stroke=#55657a]
