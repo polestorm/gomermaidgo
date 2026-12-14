@@ -1,6 +1,6 @@
 # 0014 Odsyłacze pól (`click … href`)
 
-Status: przyjęta · 2026-12-13 (zadanie właściciela przekazane przez sesję GoPeek2Go; kształt API i PDF do potwierdzenia)
+Status: przyjęta · 2026-12-13 (zadanie właściciela przekazane przez sesję GoPeek2Go); 2026-12-14 właściciel zostawił kształt API do decyzji Claude'a, wydane w v0.3.0
 
 ## Kontekst
 

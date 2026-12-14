@@ -11,6 +11,7 @@ given both as wall-clock time and as core hours (processes × wall-clock time); 
 | v0.1.0 | 2026-11-23 | `6f0820b` | none recorded |
 | v0.1.1 | 2026-11-25 | `d719352` | none recorded |
 | v0.2.0 | 2026-12-13 | library code of `e63f04f` | 48.9 core hours on `e63f04f`: `mermaid` and `pdf` 24 core hours each (6 h × 4) without a failure, `png` stopped after 0.9 core hours on a slow input (known limit, owner's decision to release) |
+| v0.3.0 | 2026-12-14 | library code of `5ef368e` | 72 core hours on `5ef368e`: `mermaid`, `pdf` and `png` 24 core hours each (6 h × 4) without a failure; also 72 core hours without a failure on `80f5839` (the layout speed-up alone) |
 
 ## Fuzzing
 
@@ -313,3 +314,9 @@ Campaign for clickable flowchart nodes (`click … href`, ADR 0014), submitted w
 | `png` `FuzzRender` | 204,582,416 | 5,425 | PASS |
 
 No new seeds to add. The job's fuzz cache was removed.
+
+### 2026-12-14, release v0.3.0
+
+Released from the merge of the branch `click-links` into `main`; its library code is that of `5ef368e`, which was
+fuzzed for 72 core hours without a failure (entry above), on top of 72 core hours without a failure on `80f5839`. Since
+`5ef368e` only documentation has changed.
