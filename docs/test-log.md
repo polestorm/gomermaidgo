@@ -347,3 +347,44 @@ Both inputs were added to `testdata/fuzz`. The job's fuzz cache was removed.
 
 The library code is that of `3558825` (entry above). Since then only documentation and the two new seeds have changed.
 The owner decided to release with the two slow inputs as a known limit, because v0.3.0 is equally slow on them.
+
+### 2026-12-15, `9991366`, M5 Pro (finished, one slow input)
+
+Campaign for the faster layout of dense graphs (ADR 0016), submitted with `fuzzboard submit`. M5 Pro (darwin/arm64),
+start 2026-12-15 13:11, 4 processes per fuzzer (12 in total), planned 6 h wall-clock each (24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 13:11–19:11 | 24.0 | 1,193,225,248 | 7,433 | PASS |
+| `pdf` `FuzzRender` | 13:11–14:05 | 3.6 | 12,977,160 | 2,239 | stopped: time limit of one input (`c4e2f3d91cdb56dc`) |
+| `png` `FuzzRender` | 13:11–19:11 | 24.0 | 247,188,595 | 5,578 | PASS |
+
+### 2026-12-15, `f08d300`, pgx1 (finished, one slow input)
+
+Campaign for links in entity relationship and class diagrams and `WithLinks` (ADR 0017), submitted with
+`fuzzboard submit`. pgx1 (linux/arm64, GB10), start 2026-12-15 14:33, 6 processes per fuzzer (18 in total, so core
+hours are wall-clock × 6 × 10/18), planned 7 h 12 min wall-clock each (24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 14:33–21:45 | 24.0 | 1,913,179,964 | 7,897 | PASS |
+| `pdf` `FuzzRender` | 14:33–14:46 | 0.7 | 4,549,246 | 1,144 | stopped: time limit of one input (`283290840d40c5aa`) |
+| `png` `FuzzRender` | 14:33–21:45 | 24.0 | 469,817,244 | 6,164 | PASS |
+
+### 2026-12-15, `704310d`, pgx2 (finished, one slow input)
+
+Campaign for nested self-loops (LAY-034), the candidate for v0.3.2, submitted with `fuzzboard submit`. pgx2
+(linux/arm64, GB10), start 2026-12-15 14:40, 6 processes per fuzzer (18 in total, so core hours are wall-clock × 6 ×
+10/18), planned 7 h 12 min wall-clock each (24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 14:40–21:52 | 24.0 | 1,852,263,721 | 7,968 | PASS |
+| `pdf` `FuzzRender` | 14:40–15:10 | 1.7 | 8,477,755 | 2,016 | stopped: time limit of one input (`f186451a3c8bc961`) |
+| `png` `FuzzRender` | 14:40–21:52 | 24.0 | 328,055,884 | 5,872 | PASS |
+
+The three `pdf` inputs are of the same kind as `afec771c9df3264e` from the `3558825` campaign: a one-line flowchart
+whose `&` lists give 920–984 edges, each at least 16 ranks long (about 15,000 ranks of edges in all), between 31–35
+nodes. They finish, but the worker gave up waiting after 10 s (`panic: deadlocked!`). Measured on the owner's MacBook Air
+M4 with plain `go test` on `704310d`: `c4e2f3d91cdb56dc` 7.8 s, `283290840d40c5aa` 5.0 s, `f186451a3c8bc961` 8.0 s.
+All three were added to `testdata/fuzz`. The jobs' fuzz caches were removed.
