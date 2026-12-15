@@ -91,6 +91,20 @@ func TestLimits(t *testing.T) {
 	if _, err := Parse("flowchart TD\nA " + strings.Repeat("=", graph.MaxEdgeLength+2) + " B"); err != nil {
 		t.Errorf("edge at the length limit: %v", err)
 	}
+	// Suma długości krawędzi: 62 × 64 + 32 = 4000 warstw mieści się, następna krawędź już nie.
+	var total strings.Builder
+	total.WriteString("flowchart TD\n")
+	for i := 0; i < 62; i++ {
+		fmt.Fprintf(&total, "N%d %s N%d\n", i, strings.Repeat("=", 66), i+1)
+	}
+	total.WriteString("X " + strings.Repeat("=", 34) + " Y\n")
+	if _, err := Parse(total.String()); err != nil {
+		t.Errorf("edges at the total length limit: %v", err)
+	}
+	total.WriteString("Y --> Z\n")
+	if _, err := Parse(total.String()); !errors.As(err, &se) || se.Code != graph.CodeLimit || se.Line != 65 {
+		t.Errorf("total length limit: got %v", err)
+	}
 }
 
 // REQ: FLOW-002 FLOW-007

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed (limits)
+
+- A graph whose edges span more than 4000 ranks in total is an error (`graph-limit`, "graph too large"), like the
+  limits of 500 nodes and 1000 edges (ADR 0018). Diagrams written by people stay far below it; the inputs it stops
+  are one-line `&` lists with about 1000 edges of 16 ranks each, which took 5–8 s to draw.
+
 ### Added
 
 - Links in entity relationship diagrams: `click ENTITY "address"` and `click ENTITY href "address" "tooltip"` make

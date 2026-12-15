@@ -18,8 +18,12 @@ const (
 	// rośnie z kwadratem długości krawędzi: krawędź z 2500 znaków „=” (wejście z fuzzingu
 	// mermaid.FuzzRender/3581d93732840db8) układała się ponad 10 s.
 	MaxEdgeLength = 64
-	CodeLimit     = "graph-limit"
-	CodeInvalid   = "graph-invalid"
+	// MaxTotalLength to najwyższa suma długości wszystkich krawędzi w warstwach (ADR 0018). Koszt układu
+	// rośnie z liczbą punktów pośrednich krawędzi: listy z „&” dają z jednej linii ok. 1000 krawędzi po
+	// 16 warstw (wejścia z fuzzingu pdf.FuzzRender/afec771c9df3264e i podobne), które układały się 5–8 s.
+	MaxTotalLength = 4000
+	CodeLimit      = "graph-limit"
+	CodeInvalid    = "graph-invalid"
 )
 
 // Direction to kierunek układu.
@@ -240,6 +244,7 @@ type Graph struct {
 
 	nodeIndex map[string]*Node
 	subIndex  map[string]*Subgraph
+	length    int // suma długości krawędzi w warstwach (MaxTotalLength)
 }
 
 // New tworzy pusty graf.
@@ -305,6 +310,10 @@ func (g *Graph) AddEdge(e *Edge) error {
 	if e.MinLen < 1 {
 		e.MinLen = 1
 	}
+	if g.length+e.MinLen > MaxTotalLength {
+		return syntax.Errorf(e.Line, CodeLimit, "graph too large: its edges span more than %d ranks in total", MaxTotalLength)
+	}
+	g.length += e.MinLen
 	g.Edges = append(g.Edges, e)
 	return nil
 }

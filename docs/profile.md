@@ -158,7 +158,7 @@ work, FLOW-022), `interpolate`, `flowchart-elk`.
   This also applies to state diagrams. The only recognised tag is `<br/>`;
 - entity codes (`#35;`) are not expanded;
 - limits: 500 nodes, 1000 edges, 10 levels of nesting, an edge of up to 64 ranks (`A ===…=== B` with at most
-  66 line characters).
+  66 line characters), and edges spanning at most 4000 ranks in total (ADR 0018).
 
 ### Lanes
 
