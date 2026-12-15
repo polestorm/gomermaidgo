@@ -143,6 +143,7 @@ func (l *layouter) rect(x, y, w, h float64) (cx, cy, rw, rh float64) {
 }
 
 func (l *layouter) draw() {
+	l.rooms, l.roomOf = nil, nil // położenia mogły się zmienić od poprzedniego rysowania
 	l.spreadPorts()
 	if l.lanes != nil {
 		l.drawLanes()
@@ -461,6 +462,7 @@ func (l *layouter) sideBypasses() {
 			take(e.v, side)
 			for _, d := range e.chain {
 				d.x, d.textShift = x, 0
+				l.touch(d)
 			}
 			e.sideExit, e.sideEntry = side, side
 		}
@@ -2109,6 +2111,35 @@ func (l *layouter) dummyRoom(lv *level, d *item) (lo, hi float64) {
 	if d.rank < 0 || d.rank >= len(lv.ranks) {
 		return d.x, d.x
 	}
+	rr := &l.roomRows(lv)[d.rank]
+	// Zwykłe porównania zamiast math.Max i math.Min: granica nie bywa ujemnym zerem (odstęp jest
+	// dodatni), a NaN przechodzi jak w math.
+	for k, x := range rr.x {
+		if rr.items[k] == d {
+			continue
+		}
+		if x < d.x {
+			if v := rr.right[k]; v > lo || v != v {
+				lo = v
+			}
+		} else if v := rr.left[k]; v < hi || v != v {
+			hi = v
+		}
+	}
+	if checkRoom {
+		if slo, shi := l.dummyRoomScan(lv, d); !same(slo, lo) || !same(shi, hi) {
+			panic("layered: cached room differs from the scan")
+		}
+	}
+	return lo, hi
+}
+
+// same mówi, czy dwie liczby są identyczne (także NaN z NaN).
+func same(a, b float64) bool { return a == b || a != a && b != b }
+
+// dummyRoomScan to dummyRoom liczone wprost z elementów warstwy; testy porównują z nim pamięć podręczną.
+func (l *layouter) dummyRoomScan(lv *level, d *item) (lo, hi float64) {
+	lo, hi = math.Inf(-1), math.Inf(1)
 	row := lv.ranks[d.rank]
 	gap := func(o *item) float64 {
 		if o.kind == kindDummy {
@@ -2367,6 +2398,7 @@ func (l *layouter) alignChain(e *ledge) {
 				c := math.Max(b.lo+d.w/2, math.Min(b.hi-d.w/2, x))
 				d.textShift = c - x
 			}
+			l.touch(d)
 		}
 		l.alignEnd(e, x)
 	}
@@ -2408,6 +2440,7 @@ func (l *layouter) alignChain(e *ledge) {
 		}
 		for i, d := range e.chain {
 			d.x, d.textShift = saved[i].x, saved[i].shift
+			l.touch(d)
 		}
 		e.upperPort, e.lowerPort = up, lp
 	}
@@ -2423,6 +2456,7 @@ func (l *layouter) alignChain(e *ledge) {
 			if b, ok := boxes[d]; ok {
 				d.textShift = math.Max(b.lo+d.w/2, math.Min(b.hi-d.w/2, xs[k])) - xs[k]
 			}
+			l.touch(d)
 		}
 	}
 }
@@ -2565,6 +2599,7 @@ func (l *layouter) routesWithLabels(lv *level) {
 		}
 		if e.label != nil && !e.part {
 			e.label.thin = true
+			l.touch(e.label)
 		}
 	}
 	// Liczba rund jest ograniczona, bo każda prostuje wszystkie krawędzie od nowa (duże grafy
@@ -2593,9 +2628,11 @@ func (l *layouter) routesWithLabels(lv *level) {
 		}
 		for d, sp := range saved {
 			d.x, d.textShift = sp.x, sp.shift
+			l.touch(d)
 		}
 		for _, d := range stray {
 			d.thin = false
+			l.touch(d)
 		}
 	}
 	l.roomForLabels(lv)
@@ -2881,6 +2918,16 @@ func (l *layouter) roomForLabels(lv *level) {
 	// Części poziome tras w płaskiej liście zamiast przeglądania map przy każdej trasie z etykietą;
 	// listę odświeża każde przesunięcie, bo setJog zmienia wysokość i bywa, że numerację odcinków.
 	tracks := trackSegs(lv, nil)
+	// Pola poziomu (bez punktów pośrednich i etykiet), w kolejności warstw; ich położenia się tu nie
+	// zmieniają, a przeglądanie całych warstw dla każdej trasy w każdym przejściu kosztowało najwięcej.
+	var reals []*item
+	for _, row := range lv.ranks {
+		for _, it := range row {
+			if it.real() {
+				reals = append(reals, it)
+			}
+		}
+	}
 	for pass := 0; pass < 6; pass++ {
 		for _, r := range lv.routes {
 			i := r.labelJog
@@ -2892,14 +2939,12 @@ func (l *layouter) roomForLabels(lv *level) {
 			a, b := r.pts[i], r.pts[i+1]
 			x0, x1 := math.Min(a.x, b.x), math.Max(a.x, b.x)
 			lo, hi := a.y, l.jogLimit(r, i)
-			for _, row := range lv.ranks {
-				for _, it := range row {
-					if it.real() && it.x+it.w/2 > x0 && it.x-it.w/2 < x1 {
-						if it.y < now {
-							lo = math.Max(lo, it.y+it.h/2)
-						} else {
-							hi = math.Min(hi, it.y-it.h/2)
-						}
+			for _, it := range reals {
+				if it.x+it.w/2 > x0 && it.x-it.w/2 < x1 {
+					if it.y < now {
+						lo = math.Max(lo, it.y+it.h/2)
+					} else {
+						hi = math.Min(hi, it.y-it.h/2)
 					}
 				}
 			}
@@ -3439,6 +3484,7 @@ func (l *layouter) widenForLabel(e *ledge) {
 	}
 	for _, c := range e.chain[:run] {
 		c.x, c.textShift = target, 0
+		l.touch(c)
 	}
 }
 
@@ -3504,6 +3550,7 @@ func (l *layouter) yieldRun(lv *level, c *item, target float64, room func(*item)
 	}
 	for _, d := range run {
 		d.x, d.textShift = want, 0
+		l.touch(d)
 	}
 	return true
 }

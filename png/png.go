@@ -61,7 +61,10 @@ func RenderScale(source string, scale float64, opts ...mermaid.Option) ([]byte, 
 		return nil, err
 	}
 	var buf bytes.Buffer
-	if err := stdpng.Encode(&buf, img); err != nil {
+	// Szybka kompresja (ADR 0016): obraz gęstego grafu ma dziesiątki milionów pikseli, a zwykła
+	// kompresja kodowała go dłużej, niż trwało rysowanie; plik jest o kilka procent większy.
+	enc := stdpng.Encoder{CompressionLevel: stdpng.BestSpeed}
+	if err := enc.Encode(&buf, img); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Dense flowcharts lay out more than twice as fast (ADR 0016). On the input on which the `pdf` fuzzer stopped in the
+  v0.3.1 campaign (`afec771c9df3264e`), `mermaid.Render` takes 2.8 s instead of 6.0 s on an Apple M4. SVG and PDF
+  output is the same byte for byte.
+- PNG images are compressed with the fastest zlib level: a 5493 × 10834 px drawing is encoded in 1.3 s instead of
+  2.2 s, and files are about 6% larger. The pixels are the same.
+
 ## v0.3.1 — 2026-12-14
 
 Known limit, unchanged from v0.3.0: a very dense flowchart can take several seconds to draw. The `pdf` and `png` fuzzers

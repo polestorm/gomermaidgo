@@ -122,6 +122,7 @@ type item struct {
 	lane        int // numer toru, gdy diagram ma tory
 	column      int // kolumna w rzędzie: części w jednej kolumnie stoją jedna za drugą
 	shelf       int // rząd, w którym stoi część diagramu zawierająca to pole (patrz shelve)
+	slot        int // numer w płaskiej liście warstw w kroku wyrównania (position); tylko tam ważny
 	rank, order int
 	x, y        float64
 	up, down    []*item
@@ -240,7 +241,9 @@ func (l *layouter) orient() {
 }
 
 type layouter struct {
-	bg string // wypełnienie ramki, w której trwa rysowanie; pusty = tło rysunku
+	rooms  map[*level][]roomRow // pamięć podręczna dummyRoom (room.go), budowana w czasie rysowania
+	roomOf map[*item]roomAt
+	bg     string // wypełnienie ramki, w której trwa rysowanie; pusty = tło rysunku
 	// free: punkty przecięcia krawędzi z ramkami i zakres, w którym mogą się przesuwać wzdłuż ramki.
 	free map[routePoint][2]float64
 	// frameCross: punkty, w których krawędź przechodzi przez ramkę (podzbiór free).
@@ -2288,9 +2291,14 @@ func (l *layouter) position(lv *level) (width, height float64) {
 		// żeby nie powstał na niej nowy uskok; pola się nie przesuwają (LAY-023).
 		if l.lanes == nil {
 			rowOf, indexOf := map[*item]int{}, map[*item]int{}
+			var flat []*item         // wszystkie elementy warstw; item.slot to miejsce w tej liście
+			var rowAt, indexAt []int // warstwa i miejsce w warstwie według item.slot
 			for r, row := range rows {
 				for k, it := range row {
 					rowOf[it], indexOf[it] = r, k
+					it.slot = len(flat)
+					flat = append(flat, it)
+					rowAt, indexAt = append(rowAt, r), append(indexAt, k)
 				}
 			}
 			// crowded mówi, czy w warstwie stoją już dwaj sąsiedzi bliżej niż ich odstęp. Warstwa bez
@@ -2302,7 +2310,11 @@ func (l *layouter) position(lv *level) (width, height float64) {
 				row := rows[r]
 				crowded[r] = false
 				for k := 0; k+1 < len(row); k++ {
-					if row[k+1].x-row[k].x < sep(row[k], row[k+1])-0.01 {
+					// Drugi i trzeci warunek to te same nierówności w zapisie, którego używa rozpychanie w try:
+					// w liczbach zmiennoprzecinkowych zapisy mogą się różnić na granicy, a try kończy
+					// rozpychanie w warstwie, której żadna para by go nie wywołała.
+					s := sep(row[k], row[k+1])
+					if row[k+1].x-row[k].x < s-0.01 || row[k].x > row[k+1].x-s+0.01 || row[k+1].x < row[k].x+s-0.01 {
 						crowded[r] = true
 						return
 					}
@@ -2311,20 +2323,40 @@ func (l *layouter) position(lv *level) (width, height float64) {
 			for r := range rows {
 				recheck(r)
 			}
-			pinned := map[*item]bool{} // już wyrównane: nie ustępują miejsca
-			moved := map[*item]bool{}  // przesunięte przez te kroki
+			// pinned: już wyrównane, nie ustępują miejsca; moved: przesunięte przez te kroki. Obie według
+			// item.slot (in mówi, czy element ma ważny numer), bo push sprawdza każdy punkt długiej krawędzi.
+			in := func(it *item) bool { return it.slot < len(flat) && flat[it.slot] == it }
+			pinnedAt, movedAt := make([]bool, len(flat)), make([]bool, len(flat))
+			pinned := func(it *item) bool { return in(it) && pinnedAt[it.slot] }
 			movable := func(it *item) bool {
-				return !pinned[it] && (it.kind == kindDummy || it.kind == kindLabel) && len(it.up) == 1 && len(it.down) == 1
+				return !pinned(it) && (it.kind == kindDummy || it.kind == kindLabel) && len(it.up) == 1 && len(it.down) == 1
 			}
 			// try przesuwa pola do podanych położeń, rozpychając sąsiadów w ich warstwach; wszystkie
 			// albo żadne. Zwraca, czy się udało.
 			// moves: położenia po próbie; jedna mapa dla wszystkich prób, czyszczona przed każdą (nowa
 			// mapa w każdej próbie dawała przy setkach krawędzi setki megabajtów alokacji).
-			moves := map[*item]float64{}
+			// Położenia leżą w tablicy według item.slot, a ważne są te z bieżącym numerem próby (epoch):
+			// czyszczenie to zmiana numeru, a lista moved zachowuje, co przesunięto. Mapa kosztowała
+			// najwięcej w gęstych grafach, bo przesunięcie punktu długiej krawędzi przesuwa całą krawędź.
+			movesX := make([]float64, len(flat))
+			stamp := make([]uint32, len(flat))
+			epoch := uint32(0)
+			var moves []*item
+			setMove := func(it *item, x float64) {
+				if !in(it) {
+					panic("layered: moved item outside the level")
+				}
+				if stamp[it.slot] != epoch {
+					stamp[it.slot] = epoch
+					moves = append(moves, it)
+				}
+				movesX[it.slot] = x
+			}
 			try := func(targets map[*item]float64) bool {
-				clear(moves)
+				epoch++
+				moves = moves[:0]
 				for it, x := range targets {
-					moves[it] = x
+					setMove(it, x)
 				}
 				var row []*item
 				push := func(k int, to float64) bool {
@@ -2333,18 +2365,18 @@ func (l *layouter) position(lv *level) (width, height float64) {
 						return false
 					}
 					d := to - p.x
-					moves[p] = to
+					setMove(p, to)
 					for q := p; len(q.up) == 1 && movable(q.up[0]); q = q.up[0] {
-						moves[q.up[0]] = q.up[0].x + d
+						setMove(q.up[0], q.up[0].x+d)
 					}
 					for q := p; len(q.down) == 1 && movable(q.down[0]); q = q.down[0] {
-						moves[q.down[0]] = q.down[0].x + d
+						setMove(q.down[0], q.down[0].x+d)
 					}
 					return true
 				}
 				at := func(it *item) float64 {
-					if x, ok := moves[it]; ok {
-						return x
+					if in(it) && stamp[it.slot] == epoch {
+						return movesX[it.slot]
 					}
 					return it.x
 				}
@@ -2361,16 +2393,41 @@ func (l *layouter) position(lv *level) (width, height float64) {
 					return indexOf[order[a]] < indexOf[order[b]]
 				})
 				for _, v := range order {
-					i := indexOf[v]
-					row = rows[rowOf[v]]
+					i, ri := indexOf[v], rowOf[v]
+					row = rows[ri]
+					// W warstwie bez zbyt bliskich sąsiadów (crowded) para elementów, z których żaden nie jest
+					// przesunięty, ma swój odstęp, więc rozpychanie kończy się za skrajnym przesuniętym
+					// elementem warstwy (lo, hi). Przesunięcia z łańcuchów push trafiają do innych warstw,
+					// a push w tej warstwie przesuwa skrajny element razem z pętlą. Bez tego każda próba
+					// przechodziła całą warstwę w obie strony.
+					lo, hi := i, i
+					if !crowded[ri] {
+						for _, it := range moves {
+							if rowAt[it.slot] == ri {
+								lo, hi = min(lo, indexAt[it.slot]), max(hi, indexAt[it.slot])
+							}
+						}
+					}
 					for k := i - 1; k >= 0; k-- {
-						if limit := at(row[k+1]) - sep(row[k], row[k+1]); at(row[k]) > limit+0.01 && !push(k, limit) {
-							return false
+						if !crowded[ri] && k+1 < lo {
+							break
+						}
+						if limit := at(row[k+1]) - sep(row[k], row[k+1]); at(row[k]) > limit+0.01 {
+							if !push(k, limit) {
+								return false
+							}
+							lo = min(lo, k)
 						}
 					}
 					for k := i + 1; k < len(row); k++ {
-						if limit := at(row[k-1]) + sep(row[k-1], row[k]); at(row[k]) < limit-0.01 && !push(k, limit) {
-							return false
+						if !crowded[ri] && k-1 > hi {
+							break
+						}
+						if limit := at(row[k-1]) + sep(row[k-1], row[k]); at(row[k]) < limit-0.01 {
+							if !push(k, limit) {
+								return false
+							}
+							hi = max(hi, k)
 						}
 					}
 				}
@@ -2379,11 +2436,11 @@ func (l *layouter) position(lv *level) (width, height float64) {
 				// rozsunąć; w pozostałych wystarczą pary z przesuniętym punktem.
 				tight := func(r []*item, k int) bool { return at(r[k+1])-at(r[k]) < sep(r[k], r[k+1])-0.01 }
 				checked := map[int]bool{}
-				for it := range moves {
-					ri := rowOf[it]
+				for _, it := range moves {
+					ri := rowAt[it.slot]
 					r := rows[ri]
 					if !crowded[ri] {
-						k := indexOf[it]
+						k := indexAt[it.slot]
 						if (k > 0 && tight(r, k-1)) || (k+1 < len(r) && tight(r, k)) {
 							return false
 						}
@@ -2400,16 +2457,16 @@ func (l *layouter) position(lv *level) (width, height float64) {
 					}
 				}
 				touched := map[int]bool{}
-				for it, x := range moves {
-					it.x = x
-					moved[it] = true
-					touched[rowOf[it]] = true
+				for _, it := range moves {
+					it.x = movesX[it.slot]
+					movedAt[it.slot] = true
+					touched[rowAt[it.slot]] = true
 				}
 				for ri := range touched {
 					recheck(ri)
 				}
 				for it := range targets {
-					pinned[it] = true
+					pinnedAt[it.slot] = true // cele pochodzą z warstw tego poziomu
 				}
 				return true
 			}
@@ -2491,7 +2548,7 @@ func (l *layouter) position(lv *level) (width, height float64) {
 			// został przesunięty, dosuwa się w zwolnione miejsce do ich średniej, bez odsuwania innych.
 			for _, row := range rows {
 				for i, v := range row {
-					if v.kind != kindNode || pinned[v] {
+					if v.kind != kindNode || pinned(v) {
 						continue
 					}
 					ns := append(append([]*item(nil), v.up...), v.down...)
@@ -2500,7 +2557,7 @@ func (l *layouter) position(lv *level) (width, height float64) {
 						if n.real() {
 							straight = true // pole sąsiaduje z polem: zostaje, gdzie je ustawił układ
 						}
-						touched = touched || moved[n]
+						touched = touched || in(n) && movedAt[n.slot]
 						straight = straight || math.Abs(n.nodeX()-v.nodeX()) < 0.5
 						sum += n.nodeX()
 					}
