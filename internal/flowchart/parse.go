@@ -106,9 +106,9 @@ type parser struct {
 	stack  []string // otwarte podgrafy
 	auto   int
 	acc    syntax.Accessibility
-	lanes  bool     // nagłówek swimlane-beta: diagram torów
-	tail   []string // ostatnia grupa węzłów poprzedniego łańcucha (linia zaczęta od krawędzi)
-	clicks []click  // odsyłacze pól (click … href), nadawane po rozbiorze
+	lanes  bool          // nagłówek swimlane-beta: diagram torów
+	tail   []string      // ostatnia grupa węzłów poprzedniego łańcucha (linia zaczęta od krawędzi)
+	clicks []graph.Click // odsyłacze pól (click … href), nadawane po rozbiorze
 }
 
 func (p *parser) scope() string {
@@ -273,7 +273,7 @@ func Parse(source string) (*graph.Graph, error) {
 	if err := p.g.Finish(); err != nil {
 		return nil, err
 	}
-	p.applyClicks()
+	p.g.ApplyClicks(p.clicks)
 	if p.g.Layout == "swimlanes" {
 		// Tor jest pasem przez cały rysunek: nie da się go zagnieździć ani do niego poprowadzić krawędzi.
 		for _, e := range p.g.Edges {

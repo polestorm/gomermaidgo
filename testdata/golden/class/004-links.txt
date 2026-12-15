@@ -1,0 +1,12 @@
+class TB
+node Konto class "Konto"
+  annotation "abstract"
+  link "docs/konto.md" title="Opis konta" target=""
+  attribute "+String numer"
+  method "+wplac(kwota)"
+node Lokata class "Lokata"
+  link "https://example.org/lokata" title="" target="_blank"
+  attribute "+Date koniec"
+node Rachunek class "Rachunek"
+edge Konto -> Lokata normal triangle/none len=1
+edge Konto -> Rachunek normal triangle/none len=1

@@ -1,5 +1,6 @@
 class LR
 node Niezgodnosc class "Niezgodnosc" paint[fill=#fde8e8 stroke=#b42318 width=2]
+  link "https://example.org" title="" target=""
   attribute "+String opis"
   attribute "+Date wykryto"
   method "+ocen() : Ryzyko"

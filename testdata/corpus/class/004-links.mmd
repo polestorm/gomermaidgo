@@ -1,0 +1,18 @@
+%% REQ: CLS-011
+%% Tytuł: Odsyłacze klas
+%% Sprawdza: click href z podpowiedzią, link z oknem docelowym; nagłówek wygląda jak odsyłacz, składowe nie; callback i adres javascript: są pomijane.
+classDiagram
+    class Konto {
+        <<abstract>>
+        +String numer
+        +wplac(kwota)
+    }
+    class Lokata {
+        +Date koniec
+    }
+    Konto <|-- Lokata
+    Konto <|-- Rachunek
+    click Konto href "docs/konto.md" "Opis konta"
+    link Lokata "https://example.org/lokata" _blank
+    link Rachunek "javascript:alert(1)"
+    callback Rachunek "pokaz"

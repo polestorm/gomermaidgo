@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Links in entity relationship diagrams: `click ENTITY "address"` and `click ENTITY href "address" "tooltip"` make
+  the entity a link in SVG; its name looks like a link (ER-006). Mermaid has no `click` in this diagram type.
+- Links in class diagrams: `click Class href "address"` and `link Class "address"` were accepted and ignored; they
+  now make the class a link in SVG (CLS-011).
+- `mermaid.WithLinks(func(id string) string)` gives links to nodes of every diagram drawn with the layered layout
+  without `click` lines in the source (COM-010, ADR 0017).
+
 ### Changed
 
 - Dense flowcharts lay out more than twice as fast (ADR 0016). On the input on which the `pdf` fuzzer stopped in the

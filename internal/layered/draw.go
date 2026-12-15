@@ -693,8 +693,11 @@ func (l *layouter) drawLevelContent(lv *level) {
 				if ln := it.node.Link; ln.Href != "" {
 					l.sc.Links = append(l.sc.Links, scene.Link{Box: scene.Box{X0: cx - w/2, Y0: cy - h/2, X1: cx + w/2, Y1: cy + h/2},
 						Href: ln.Href, Title: ln.Title, Target: ln.Target, KeepColor: it.node.Paint.Color != ""})
+					// W tabeli encji i klasy odsyłaczem wygląda tylko nagłówek, nie atrybuty ani składowe
+					// (ER-006, CLS-011); klikalne jest całe pole.
+					table := it.node.Shape == graph.Entity || it.node.Shape == graph.Class || it.node.Shape == graph.Requirement
 					for i := from; i < len(l.sc.Items); i++ {
-						if l.sc.Items[i].Kind == scene.Text {
+						if l.sc.Items[i].Kind == scene.Text && (!table || l.sc.Items[i].Role == "node-label") {
 							l.sc.Items[i].Link = len(l.sc.Links)
 						}
 					}
@@ -1091,7 +1094,7 @@ func (l *layouter) drawClass(n *graph.Node, cx, cy, w, h float64) {
 	top := y0 + l.u(8)
 	if n.Annotation != "" {
 		s := "«" + n.Annotation + "»"
-		l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: "node-label", X: cx, Y: top + l.lh/2 + 0.35*l.fs,
+		l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: "stereotype", X: cx, Y: top + l.lh/2 + 0.35*l.fs,
 			W: l.width(s), H: l.lh, Text: s, Anchor: "middle", Fill: colorText})
 		top += l.lh
 	}

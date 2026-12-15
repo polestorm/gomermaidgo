@@ -147,7 +147,17 @@ md, problems := markdown.Embed(source, markdown.Options{}) // import "github.com
 
 The output uses only basic SVG 1.1 elements (`rect`, `line`, `polyline`, `polygon`, `circle`, `ellipse`, `text` and
 `path` restricted to M, L and C commands) with presentation attributes: no `foreignObject`, no style sheets, no
-scripts, no links. The one exception is a `clipPath` (in `defs`, applied through `g`) on a transparent background:
+scripts. One exception is links: a node written with `click` (flowchart, entity relationship, class) or given
+an address by `WithLinks` gets an `<a>` with the address in `xlink:href` around a transparent rectangle over the node,
+and its label is blue and underlined. Only relative addresses and `http`, `https` and `mailto` are kept:
+
+```go
+svg, err := mermaid.Render(source, mermaid.WithLinks(func(id string) string {
+	return "/t/" + strings.ToLower(id) // "" leaves the node without a link
+}))
+```
+
+The other exception is a `clipPath` (in `defs`, applied through `g`) on a transparent background:
 lines under edge labels and frame titles are cut out, so a label sits on whatever the drawing is placed on instead
 of a white patch. With a background colour the label backing is painted in that colour and the clip is not used. Elements that share a stroke, fill or text colour
 stand in a common `g` that carries those attributes.

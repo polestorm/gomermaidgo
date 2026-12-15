@@ -1,0 +1,24 @@
+%% REQ: ER-006
+%% Tytuł: Odsyłacze encji
+%% Sprawdza: click z adresem względnym, href z podpowiedzią i oknem, nazwa w cudzysłowie; nagłówek wygląda jak odsyłacz, atrybuty nie; kolor autora zostaje; adres javascript: i wywołanie funkcji są pomijane.
+erDiagram
+    KLIENT ||--o{ ZAMOWIENIE : składa
+    ZAMOWIENIE ||--|{ POZYCJA_ZAM : zawiera
+    "Cennik usług" ||--o{ POZYCJA_ZAM : wycenia
+    ZAMOWIENIE {
+        int id PK
+        int klient_id FK
+        date data_zlozenia
+    }
+    POZYCJA_ZAM {
+        int zamowienie_id PK, FK
+        int lp PK
+        decimal kwota
+    }
+    style ZAMOWIENIE fill:#fff4d6,color:#7a4b00
+    click KLIENT "/t/klient"
+    click ZAMOWIENIE href "/t/zamowienie" "Zamówienia" _blank
+    click POZYCJA_ZAM "/t/pozycja_zam"
+    click "Cennik usług" "https://example.org/cennik"
+    click KLIENT href "javascript:alert(1)"
+    click POZYCJA_ZAM call pokaz()

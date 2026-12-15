@@ -12,6 +12,9 @@ The supported range of Mermaid syntax. Anything not listed in a "Supported" tabl
   Mermaid's names: `neutral` (the default), `default` (colours), `forest`, `dark`, `base`. The caller can impose a theme
   (`WithTheme`, the `-t` flag), which disables the choice made in the source (THM-001…004, ADR 0005).
 - Line numbers in error messages count from the start of the source, front matter included (COM-003).
+- `WithLinks` makes nodes of diagrams drawn with the layered layout (flowchart, state, class, entity relationship,
+  requirement, C4, use case, agent flow) links without `click` lines in the source; an address from the call replaces
+  a `click` link of the same node (COM-010, ADR 0017).
 
 ### Mermaid configuration
 
@@ -305,6 +308,7 @@ Status: drawn with the layered layout; an entity is a field with a header and a 
 | attribute | `typ nazwa`, `typ nazwa PK`, `typ nazwa PK, FK "komentarz"` | ER-002 |
 | relationship | `A \|\|--o{ B : etykieta`; cardinalities `\|o`, `\|\|`, `}o`, `}\|` and their mirror forms; line `--` or `..` | ER-003 |
 | styling from the source | `classDef`, `class`, `NAZWA:::klasa`, `style` | ER-004 |
+| links | `click NAZWA "address"`, `click NAZWA href "address" "tooltip" _blank` | ER-006 |
 | accessibility | `accTitle`, `accDescr` | ER-001 |
 
 ### Outside the profile
@@ -316,7 +320,9 @@ space.
 
 - an unquoted entity name consists of letters, digits, underscores and hyphens;
 - a relationship label is optional;
-- a limit of 100 attributes per entity; graph limits as in flowcharts.
+- a limit of 100 attributes per entity; graph limits as in flowcharts;
+- `click` makes an entity a link in SVG, as in a flowchart (ER-006, ADR 0017); Mermaid has no `click` in this
+  diagram type. The entity name is blue and underlined, the attributes are not; the whole entity is clickable.
 
 
 ## Pie chart (`pie`)
@@ -363,7 +369,8 @@ drawing limitations apply.
 | label and cardinalities | `A "1" --> "0..*" B : etykieta` | CLS-005 |
 | direction, note | `direction LR`; `note for Nazwa "tekst"` | CLS-006 |
 | styling | `classDef`, `class Nazwa:::styl`, `cssClass "A,B" styl`, `style Nazwa …` | CLS-007 |
-| accessibility, links | `accTitle`, `accDescr`; `click`, `link`, `callback` (ignored) | CLS-006 |
+| accessibility | `accTitle`, `accDescr` | CLS-006 |
+| links | `click Nazwa href "address" "tooltip"`, `link Nazwa "address" _blank`; `callback` and `click … call` are ignored | CLS-011 |
 | namespace | `namespace Nazwa { class A … }` | CLS-009 |
 | one-line block, note | `class A { <<interface>> }`; `note "tekst"` | CLS-009 |
 | "lollipop" interface | `Interfejs ()-- Klasa`, `Klasa --() Interfejs` | CLS-009 |
@@ -375,6 +382,8 @@ Nested namespaces, class names in backticks, the `hideEmptyMembersBox` configura
 ### Deliberate differences from Mermaid
 
 - a note spread over several lines shows the whole text (Mermaid draws only the first line);
+- `click … href` and `link` make a class a link in SVG, with the rules of flowcharts (CLS-011, ADR 0017); the class name
+  is blue and underlined, the stereotype and members are not; callbacks are ignored, since nothing runs scripts;
 - a class without members is a plain field with its name; the reference renderer always draws three compartments;
 - a class with members has two compartments; an empty one remains as a narrow bar;
 - directed association and dependency have an open arrowhead (two strokes), as in UML, not a filled one;

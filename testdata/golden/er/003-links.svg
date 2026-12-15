@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="424" height="550" viewBox="-11.5 -12 424 550" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
+<defs><clipPath id="label-holes-679f14fd"><path d="M-11.5 -12 L412.5 -12 L412.5 538 L-11.5 538 M78.88 72 L78.88 92 L133.13 92 L133.13 72 M74.43 315 L74.43 335 L137.57 335 L137.57 315 M297.1 315 L297.1 335 L362.9 335 L362.9 315"/></clipPath></defs>
+<g fill="none" stroke="#3b4754" stroke-width="1.5">
+<g clip-path="url(#label-holes-679f14fd)">
+<path d="M106 40 L106 124"/>
+<path d="M106 254 L106 396"/>
+<path d="M330 209 L330 396"/>
+</g>
+<line x1="112" y1="47" x2="100" y2="47"/>
+<line x1="112" y1="53" x2="100" y2="53"/>
+<line x1="106" y1="113" x2="100" y2="124"/>
+<line x1="106" y1="113" x2="112" y2="124"/>
+<circle cx="106" cy="104" r="5"/>
+<line x1="112" y1="261" x2="100" y2="261"/>
+<line x1="112" y1="267" x2="100" y2="267"/>
+<line x1="106" y1="385" x2="100" y2="396"/>
+<line x1="106" y1="385" x2="112" y2="396"/>
+<line x1="100" y1="380" x2="112" y2="380"/>
+<line x1="336" y1="216" x2="324" y2="216"/>
+<line x1="336" y1="222" x2="324" y2="222"/>
+<line x1="330" y1="385" x2="324" y2="396"/>
+<line x1="330" y1="385" x2="336" y2="396"/>
+<circle cx="330" cy="376" r="5"/>
+</g>
+<g stroke="#55657a" stroke-width="1.5">
+<rect x="46" y="0" width="120" height="40" fill="#ffffff"/>
+<rect x="0.5" y="124" width="211" height="130" fill="#fff4d6"/>
+<rect x="0.5" y="124" width="211" height="40" fill="#fff4d6"/>
+</g>
+<g stroke="#8a94a3" stroke-width="1">
+<line x1="0.5" y1="194" x2="211.5" y2="194"/>
+<line x1="0.5" y1="224" x2="211.5" y2="224"/>
+</g>
+<g fill="#ffffff" stroke="#55657a" stroke-width="1.5">
+<rect x="259.5" y="169" width="141" height="40"/>
+<rect x="82" y="396" width="272" height="130"/>
+<rect x="82" y="396" width="272" height="40"/>
+</g>
+<g stroke="#8a94a3" stroke-width="1">
+<line x1="82" y1="466" x2="354" y2="466"/>
+<line x1="82" y1="496" x2="354" y2="496"/>
+</g>
+<text x="106" y="25.6" text-anchor="middle" fill="#0b57d0">KLIENT</text>
+<text x="106" y="149.6" text-anchor="middle" fill="#7a4b00">ZAMOWIENIE</text>
+<g fill="#7a4b00">
+<text x="10.5" y="184.6">int</text>
+<text x="61.64" y="184.6">id</text>
+<text x="180.38" y="184.6">PK</text>
+<text x="10.5" y="214.6">int</text>
+<text x="61.64" y="214.6">klient_id</text>
+<text x="180.38" y="214.6">FK</text>
+<text x="10.5" y="244.6">date</text>
+<text x="61.64" y="244.6">data_zlozenia</text>
+</g>
+<g fill="#0b57d0" text-anchor="middle">
+<text x="330" y="194.6">Cennik usług</text>
+<text x="218" y="421.6">POZYCJA_ZAM</text>
+</g>
+<g fill="#1b1f24">
+<text x="92" y="456.6">int</text>
+<text x="167.13" y="456.6">zamowienie_id</text>
+<text x="292.97" y="456.6">PK, FK</text>
+<text x="92" y="486.6">int</text>
+<text x="167.13" y="486.6">lp</text>
+<text x="292.97" y="486.6">PK</text>
+<text x="92" y="516.6">decimal</text>
+<text x="167.13" y="516.6">kwota</text>
+</g>
+<g fill="#1b1f24" text-anchor="middle">
+<text x="106" y="87.6">składa</text>
+<text x="106" y="330.6">zawiera</text>
+<text x="330" y="330.6">wycenia</text>
+</g>
+<line x1="77.99" y1="28.6" x2="134.01" y2="28.6" stroke="#0b57d0" stroke-width="1"/>
+<line x1="54.45" y1="152.6" x2="157.55" y2="152.6" stroke="#7a4b00" stroke-width="1"/>
+<g stroke="#0b57d0" stroke-width="1">
+<line x1="283.75" y1="197.6" x2="376.25" y2="197.6"/>
+<line x1="159.77" y1="424.6" x2="276.23" y2="424.6"/>
+</g>
+<a xlink:href="/t/klient"><rect x="46" y="0" width="120" height="40" fill="#000" fill-opacity="0"/></a>
+<a xlink:href="/t/zamowienie" target="_blank"><title>Zamówienia</title><rect x="0.5" y="124" width="211" height="130" fill="#000" fill-opacity="0"/></a>
+<a xlink:href="https://example.org/cennik"><rect x="259.5" y="169" width="141" height="40" fill="#000" fill-opacity="0"/></a>
+<a xlink:href="/t/pozycja_zam"><rect x="82" y="396" width="272" height="130" fill="#000" fill-opacity="0"/></a>
+</svg>

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/polestorm/gomermaidgo/internal/bridge"
+	"github.com/polestorm/gomermaidgo/internal/scene"
 )
 
 var underline = regexp.MustCompile(`<line class="link-underline" x1="([^"]+)" y1="([^"]+)"`)
@@ -87,5 +88,91 @@ func TestLinkLookFolded(t *testing.T) {
 		if ln.KeepColor != (ln.Href == "Z.md") {
 			t.Errorf("%s: KeepColor = %v", ln.Href, ln.KeepColor)
 		}
+	}
+}
+
+// W encji i klasie odsyłaczem wygląda tylko nagłówek; kolor autora zostaje.
+//
+// REQ: ER-006, CLS-011
+func TestLinkLookTables(t *testing.T) {
+	cases := []struct {
+		name, src string
+		color     string
+	}{
+		{"entity", "erDiagram\nZAMOWIENIE {\n  int id PK\n  int klient FK\n}\nclick ZAMOWIENIE \"/t/zamowienie\"", linkColor},
+		{"entity author colour", "erDiagram\nZAMOWIENIE {\n  int id PK\n}\nstyle ZAMOWIENIE color:#b42318\nclick ZAMOWIENIE \"/t/zamowienie\"", "#b42318"},
+		{"class", "classDiagram\nclass Konto {\n  +int saldo\n  +wplac()\n}\nlink Konto \"konto.md\"", linkColor},
+	}
+	for _, c := range cases {
+		sc, _, err := build(c.src, nil)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		markLinks(sc)
+		var heads, underlines int
+		for _, it := range sc.Items {
+			switch {
+			case it.Role == "link-underline":
+				underlines++
+			case it.Link != 0:
+				if it.Role != "node-label" {
+					t.Errorf("%s: %s %q looks like a link", c.name, it.Role, it.Text)
+				}
+				if it.Fill != c.color {
+					t.Errorf("%s: header colour %s, want %s", c.name, it.Fill, c.color)
+				}
+				heads++
+			case it.Kind == scene.Text && it.Fill == linkColor:
+				t.Errorf("%s: %q has the link colour", c.name, it.Text)
+			}
+		}
+		if heads != 1 || underlines != 1 {
+			t.Errorf("%s: %d linked labels and %d underlines, want 1 and 1", c.name, heads, underlines)
+		}
+		if len(sc.Links) != 1 {
+			t.Errorf("%s: %d links, want 1", c.name, len(sc.Links))
+		}
+	}
+}
+
+// REQ: COM-010
+func TestWithLinks(t *testing.T) {
+	links := WithLinks(func(id string) string {
+		switch id {
+		case "A", "ZAMOWIENIE", "Konto", "Gotowe":
+			return "/t/" + strings.ToLower(id)
+		case "B":
+			return "javascript:alert(1)"
+		}
+		return ""
+	})
+	cases := []struct{ name, src, want string }{
+		{"flowchart", "flowchart LR\nA --> B --> C\nclick A \"old.md\" \"Stara\"\nclick C \"c.md\"", `xlink:href="/t/a"`},
+		{"er", "erDiagram\nZAMOWIENIE ||--o{ POZYCJA : ma", `xlink:href="/t/zamowienie"`},
+		{"class", "classDiagram\nKonto <|-- Lokata", `xlink:href="/t/konto"`},
+		{"state", "stateDiagram-v2\n[*] --> Gotowe", `xlink:href="/t/gotowe"`},
+	}
+	for _, c := range cases {
+		svg, err := Render(c.src, links)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		out := string(svg)
+		if !strings.Contains(out, c.want) {
+			t.Errorf("%s: no %s", c.name, c.want)
+		}
+		if strings.Count(out, "<a ") != 1+strings.Count(c.src, "c.md") {
+			t.Errorf("%s: %d links", c.name, strings.Count(out, "<a "))
+		}
+		if strings.Contains(out, "javascript") || strings.Contains(out, "old.md") || strings.Contains(out, "Stara") {
+			t.Errorf("%s: dropped or replaced link in the drawing", c.name)
+		}
+	}
+	// Funkcja zwracająca pusty adres nie zmienia rysunku.
+	src := "flowchart LR\nA --> B"
+	plain, _ := Render(src)
+	none, _ := Render(src, WithLinks(func(string) string { return "" }))
+	if string(plain) != string(none) {
+		t.Error("WithLinks returning nothing changed the drawing")
 	}
 }

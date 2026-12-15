@@ -88,6 +88,7 @@ type config struct {
 	shadows    bool
 	classes    bool
 	emojiText  bool
+	links      func(id string) string
 	fitMode    string  // "", "auto", "on", "off"
 	fitRatio   float64 // próg proporcji dla trybu auto; 0 oznacza 2
 	foldMode   string  // "", "auto", "off"
@@ -153,6 +154,16 @@ func WithClasses() Option { return func(c *config) { c.classes = true } }
 // program and does not need the fallback font file, but the emoji itself cannot be copied or searched
 // for (the words next to it remain text). This option does not affect PDF and PNG.
 func WithEmojiText() Option { return func(c *config) { c.emojiText = true } }
+
+// WithLinks makes nodes links in SVG without click lines in the source. The function receives the
+// identifier of a node (a flowchart node, an entity, a class, a state…) and returns its address; an empty
+// address leaves the node as it is. An address from the function replaces a click link of the same
+// node in the source, tooltip and target included. As in the source, only relative addresses and the
+// schemes http, https and mailto are kept; other addresses are dropped. A linked node looks like a link:
+// its label (the name of an entity or class) is blue and underlined, unless the author set a text color.
+// The option applies to diagrams drawn with the layered layout (flowchart, state, class, entity
+// relationship, requirement, C4, use case, agent flow) and does not affect PDF and PNG, which have no links.
+func WithLinks(f func(id string) string) Option { return func(c *config) { c.links = f } }
 
 // Fit-to-page modes (WithFit).
 const (
@@ -638,6 +649,9 @@ func buildScene(source string, opts []Option) (*scene.Scene, *font.Face, error) 
 		}
 		if err != nil {
 			return nil, nil, err
+		}
+		if c.links != nil {
+			g.ApplyLinks(c.links)
 		}
 		var styled func(string, float64, bool, bool) float64
 		if face != nil && face == defaultFace() {

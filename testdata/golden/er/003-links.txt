@@ -1,0 +1,18 @@
+er TB
+node KLIENT entity "KLIENT"
+  link "/t/klient" title="" target=""
+node ZAMOWIENIE entity "ZAMOWIENIE" paint[fill=#fff4d6 color=#7a4b00]
+  attribute ["int" "id" "PK" ""]
+  attribute ["int" "klient_id" "FK" ""]
+  attribute ["date" "data_zlozenia" "" ""]
+  link "/t/zamowienie" title="Zamówienia" target="_blank"
+node POZYCJA_ZAM entity "POZYCJA_ZAM"
+  attribute ["int" "zamowienie_id" "PK, FK" ""]
+  attribute ["int" "lp" "PK" ""]
+  attribute ["decimal" "kwota" "" ""]
+  link "/t/pozycja_zam" title="" target=""
+node Cennik usług entity "Cennik usług"
+  link "https://example.org/cennik" title="" target=""
+edge KLIENT -> ZAMOWIENIE normal only-one/zero-or-more len=1 "składa"
+edge ZAMOWIENIE -> POZYCJA_ZAM normal only-one/one-or-more len=1 "zawiera"
+edge Cennik usług -> POZYCJA_ZAM normal only-one/zero-or-more len=1 "wycenia"

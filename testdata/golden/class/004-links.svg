@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="312" height="272" viewBox="-12 -12 312 272" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
+<g fill="none" stroke="#3b4754" stroke-width="1.5">
+<path d="M124 134 L124 148.5 C124 152.9 120.4 156.5 116 156.5 L68 156.5 C63.6 156.5 60 160.1 60 164.5 L60 168"/>
+<path d="M164 134 L164 148.5 C164 152.9 167.6 156.5 172 156.5 L220 156.5 C224.4 156.5 228 160.1 228 164.5 L228 190"/>
+<polygon points="124,120 132,134 116,134"/>
+<polygon points="164,120 172,134 156,134"/>
+</g>
+<g stroke="#55657a" stroke-width="1.5">
+<rect x="80.5" y="0" width="127" height="120" fill="#ffffff"/>
+<rect x="80.5" y="0" width="127" height="56" fill="#eef2f7"/>
+</g>
+<line x1="80.5" y1="88" x2="207.5" y2="88" stroke="#55657a" stroke-width="1"/>
+<g stroke="#55657a" stroke-width="1.5">
+<rect x="0" y="168" width="120" height="80" fill="#ffffff"/>
+<rect x="0" y="168" width="120" height="36" fill="#eef2f7"/>
+</g>
+<line x1="0" y1="236" x2="120" y2="236" stroke="#55657a" stroke-width="1"/>
+<rect x="168" y="190" width="120" height="36" fill="#eef2f7" stroke="#55657a" stroke-width="1.5"/>
+<text x="144" y="23.6" text-anchor="middle" fill="#1b1f24">«abstract»</text>
+<text x="144" y="43.6" text-anchor="middle" font-weight="bold" fill="#0b57d0">Konto</text>
+<g fill="#1b1f24">
+<text x="92.5" y="77.6">+String numer</text>
+<text x="92.5" y="109.6">+wplac(kwota)</text>
+</g>
+<text x="60" y="191.6" text-anchor="middle" font-weight="bold" fill="#0b57d0">Lokata</text>
+<text x="12" y="225.6" fill="#1b1f24">+Date koniec</text>
+<text x="228" y="213.6" text-anchor="middle" font-weight="bold" fill="#1b1f24">Rachunek</text>
+<g stroke="#0b57d0" stroke-width="1">
+<line x1="120.9" y1="46.6" x2="167.1" y2="46.6"/>
+<line x1="34.21" y1="194.6" x2="85.79" y2="194.6"/>
+</g>
+<a xlink:href="docs/konto.md"><title>Opis konta</title><rect x="80.5" y="0" width="127" height="120" fill="#000" fill-opacity="0"/></a>
+<a xlink:href="https://example.org/lokata" target="_blank"><rect x="0" y="168" width="120" height="80" fill="#000" fill-opacity="0"/></a>
+</svg>

@@ -36,9 +36,10 @@ var (
 )
 
 type parser struct {
-	g    *graph.Graph
-	acc  syntax.Accessibility
-	open *graph.Node // encja, której blok atrybutów jest otwarty
+	g      *graph.Graph
+	acc    syntax.Accessibility
+	open   *graph.Node   // encja, której blok atrybutów jest otwarty
+	clicks []graph.Click // odsyłacze encji (ER-006), nadawane po rozbiorze
 }
 
 func unquote(s string) string { return strings.Trim(s, `"`) }
@@ -89,6 +90,7 @@ func Parse(source string) (*graph.Graph, error) {
 	if err := p.g.Finish(); err != nil {
 		return nil, err
 	}
+	p.g.ApplyClicks(p.clicks)
 	return p.g, nil
 }
 
@@ -144,6 +146,28 @@ func (p *parser) statement(s string, line int) error {
 			p.g.SetStyle(m[1], paint, line)
 		}
 		return nil
+	case "click":
+		// Encja o nazwie click zostaje encją: odsyłacz ma zawsze tekst po identyfikatorze, a związek
+		// i deklaracja z blokiem pasują do swoich wzorców (ER-006).
+		if rest != "" && !relation.MatchString(s) && !entity.MatchString(s) {
+			id, args := "", rest
+			if rest[0] == '"' {
+				// Nazwa w cudzysłowie może mieć spacje: ParseClick dostaje zastępczy identyfikator.
+				end := strings.IndexByte(rest[1:], '"')
+				if end < 0 {
+					return syntax.Errorf(line, CodeStatement, "click: unterminated entity name")
+				}
+				id, args = rest[1:end+1], "_ "+strings.TrimSpace(rest[end+2:])
+			}
+			c, ok, err := graph.ParseClick(args, line, CodeStatement)
+			if ok {
+				if id != "" {
+					c.ID = id
+				}
+				p.clicks = append(p.clicks, c)
+			}
+			return err
+		}
 	case "class":
 		m := styleHead.FindStringSubmatch(rest)
 		if m == nil {

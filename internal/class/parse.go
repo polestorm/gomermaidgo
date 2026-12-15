@@ -54,6 +54,7 @@ type parser struct {
 	namespace string      // otwarta przestrzeń nazw: identyfikator jej ramki
 	nsLine    int
 	notes     int
+	clicks    []graph.Click // odsyłacze klas (CLS-011), nadawane po rozbiorze
 }
 
 // generics zamienia zapis parametrów typu w tyldach na nawiasy ostre: Lista~T~ → Lista<T>.
@@ -140,6 +141,7 @@ func Parse(source string) (*graph.Graph, error) {
 	if err := p.g.Finish(); err != nil {
 		return nil, err
 	}
+	p.g.ApplyClicks(p.clicks)
 	return p.g, nil
 }
 
@@ -236,8 +238,18 @@ func (p *parser) statement(s string, line int) error {
 		}
 		p.g.AssignClass(m[1], m[2], line)
 		return nil
-	case "click", "link", "callback":
-		return nil // rysunek nie ma odsyłaczy
+	case "click", "link":
+		// link A "adres" ma te same argumenty co click A "adres" (CLS-011). Klasa o nazwie click albo
+		// link w relacji lub składowej zostaje klasą.
+		if !relation.MatchString(s) && !colon.MatchString(s) {
+			c, ok, err := graph.ParseClick(rest, line, CodeStatement)
+			if ok {
+				p.clicks = append(p.clicks, c)
+			}
+			return err
+		}
+	case "callback":
+		return nil // wywołanie funkcji: rysunek nie uruchamia skryptów
 	case "namespace":
 		m := namespaceStart.FindStringSubmatch(s)
 		if m == nil {
