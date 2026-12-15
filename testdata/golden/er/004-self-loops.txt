@@ -1,0 +1,12 @@
+er TB
+node PRACOWNIK entity "PRACOWNIK"
+  attribute ["int" "id" "PK" ""]
+  attribute ["int" "szef_id" "FK" ""]
+  attribute ["int" "zastepca_id" "FK" ""]
+node DZIAL entity "DZIAL"
+edge PRACOWNIK -> PRACOWNIK normal only-one/zero-or-more len=1 "jest przełożonym"
+edge PRACOWNIK -> PRACOWNIK normal zero-or-one/zero-or-one len=1 "zastępuje"
+edge PRACOWNIK -> PRACOWNIK normal zero-or-more/zero-or-more len=1 "mentor"
+edge DZIAL -> PRACOWNIK normal only-one/zero-or-more len=1 "zatrudnia"
+edge DZIAL -> DZIAL normal only-one/zero-or-more len=1 "nadrzędny"
+edge DZIAL -> DZIAL normal zero-or-one/zero-or-one len=1 "łączy się z"

@@ -11,6 +11,13 @@
 - `mermaid.WithLinks(func(id string) string)` gives links to nodes of every diagram drawn with the layered layout
   without `click` lines in the source (COM-010, ADR 0017).
 
+### Fixed
+
+- Several self-loops of one node (`A -->|x| A`, `A ||--o{ A : y`…) were drawn on top of each other, with their labels
+  in one spot. They now nest: each loop starts past the label of the previous one, its legs pass above and below the
+  earlier labels, and arrowheads and cardinalities of neighbouring legs stand apart. The node grows taller when its
+  side is too short (LAY-034). A node with a single loop looks as before.
+
 ### Changed
 
 - Dense flowcharts lay out more than twice as fast (ADR 0016). On the input on which the `pdf` fuzzer stopped in the

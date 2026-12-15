@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="348" height="238" viewBox="-12 -12 348 238" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
+<defs><clipPath id="label-holes-dc477cb3"><path d="M-12 -12 L336 -12 L336 226 L-12 226 M31.31 84 L31.31 104 L108.69 104 L108.69 84 M26.43 138 L26.43 178 L113.57 178 L113.57 138 M213.97 84 L213.97 104 L294.03 104 L294.03 84"/></clipPath></defs>
+<g fill="none" stroke="#3b4754" stroke-width="1.5">
+<g clip-path="url(#label-holes-dc477cb3)">
+<path d="M62 44 L62 56 C62 86 78 86 78 56 L78 52.4"/>
+<path d="M27.31 44 L27.31 110 C27.31 140 112.69 140 112.69 110 L112.69 52.4"/>
+<path d="M17.31 44 L17.31 184 C17.31 214 122.69 214 122.69 184 L122.69 52.4"/>
+<path d="M246 44 L246 56 C246 86 262 86 262 56 L262 52.4"/>
+</g>
+<path d="M140 22 L175.6 22"/>
+</g>
+<g fill="#3b4754">
+<polygon points="78,44 72,56 84,56"/>
+<polygon points="112.69,44 106.69,56 118.69,56"/>
+<polygon points="122.69,44 116.69,56 128.69,56"/>
+<polygon points="262,44 256,56 268,56"/>
+<polygon points="184,22 172,16 172,28"/>
+</g>
+<g fill="#eef2f7" stroke="#55657a" stroke-width="1.5">
+<rect x="0" y="0" width="140" height="44"/>
+<rect x="184" y="0" width="140" height="44"/>
+</g>
+<g fill="#1b1f24" text-anchor="middle">
+<text x="70" y="27.6">Wniosek</text>
+<text x="70" y="99.6">poprawka</text>
+<text x="70" y="153.6">ponowna</text>
+<text x="70" y="173.6">weryfikacja</text>
+<text x="254" y="27.6">Decyzja</text>
+<text x="254" y="99.6">odwołanie</text>
+</g>
+</svg>

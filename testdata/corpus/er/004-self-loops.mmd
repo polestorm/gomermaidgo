@@ -1,0 +1,15 @@
+%% REQ: LAY-034
+%% Tytuł: Kilka związków encji z samą sobą
+%% Sprawdza: trzy pętle jednej encji stoją jedna w drugiej, podpisy obok siebie, liczności przy bokach bez nakładania; encja bez atrybutów z kilkoma pętlami ma nazwę w środku.
+erDiagram
+    PRACOWNIK ||--o{ PRACOWNIK : "jest przełożonym"
+    PRACOWNIK |o--o| PRACOWNIK : zastępuje
+    PRACOWNIK }o--o{ PRACOWNIK : mentor
+    PRACOWNIK {
+        int id PK
+        int szef_id FK
+        int zastepca_id FK
+    }
+    DZIAL ||--o{ PRACOWNIK : zatrudnia
+    DZIAL ||--o{ DZIAL : nadrzędny
+    DZIAL |o--o| DZIAL : "łączy się z"

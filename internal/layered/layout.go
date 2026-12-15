@@ -848,16 +848,14 @@ func (l *layouter) sizeAll(lv *level) {
 				it.w, it.h = l.abstract(rw, rh)
 			}
 		}
-		for _, e := range lv.loops[it] {
-			extra := l.u(40)
-			if len(e.Label) > 0 {
-				w, h := l.abstract(l.textSize(l.wrap(e.Label, l.u(l.baseWrap())*l.narrow())))
-				_ = h
-				extra += w + l.u(8)
-			}
+		if loops := lv.loops[it]; len(loops) > 0 {
+			_, extra, half := l.loopPlaces(it, loops)
 			if extra > it.loopExtra {
 				it.w += extra - it.loopExtra
 				it.loopExtra = extra
+			}
+			if 2*half > it.h {
+				it.h = 2 * half // pętle mają nogi nad i pod podpisami wcześniejszych pętli
 			}
 		}
 	}

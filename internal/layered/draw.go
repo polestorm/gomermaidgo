@@ -709,8 +709,9 @@ func (l *layouter) drawLevelContent(lv *level) {
 					l.sc.Add(scene.Item{Kind: scene.Line, Layer: scene.LayerLifeline, Role: "note-link",
 						X: from.X, Y: from.Y, X2: to.X, Y2: to.Y, Stroke: colorNoteStroke, StrokeWidth: 1.5, Dash: "3 3"})
 				}
+				places, _, _ := l.loopPlaces(it, lv.loops[it])
 				for i, e := range lv.loops[it] {
-					l.drawLoop(it, e, i)
+					l.drawLoop(it, e, places[i])
 				}
 			}
 		}
@@ -1010,7 +1011,11 @@ func (l *layouter) drawEntity(n *graph.Node, cx, cy, w, h float64) {
 	if len(n.Table) > 0 {
 		l.sc.Add(scene.Item{Kind: scene.Rect, Layer: scene.LayerShape, Role: "node-detail", X: x0, Y: y0, W: w, H: head, Fill: fill, Stroke: stroke, StrokeWidth: 1.5})
 	}
-	l.textBlock(n.Label, cx, y0+head/2, "node-label")
+	ty := y0 + head/2
+	if len(n.Table) == 0 {
+		ty += math.Max(h-head, 0) / 2 // encja bez atrybutów wyższa niż nagłówek (pętle własne): nazwa w środku
+	}
+	l.textBlock(n.Label, cx, ty, "node-label")
 	for i, r := range n.Table {
 		top := y0 + head + float64(i)*row
 		if i > 0 {
@@ -1092,6 +1097,9 @@ func (l *layouter) drawClass(n *graph.Node, cx, cy, w, h float64) {
 		}
 	}
 	top := y0 + l.u(8)
+	if len(n.Members) == 0 {
+		top += math.Max(h-head, 0) / 2 // klasa bez składowych wyższa niż nagłówek: nazwa w środku
+	}
 	if n.Annotation != "" {
 		s := "«" + n.Annotation + "»"
 		l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: "stereotype", X: cx, Y: top + l.lh/2 + 0.35*l.fs,
@@ -2044,19 +2052,19 @@ func (l *layouter) drawEdge(route *edgeRoute) {
 }
 
 // drawLoop rysuje krawędź węzła do samego siebie po stronie +x pola.
-func (l *layouter) drawLoop(it *item, e *graph.Edge, index int) {
+func (l *layouter) drawLoop(it *item, e *graph.Edge, at loopPlace) {
 	if e.Style == graph.Invisible {
 		return
 	}
 	from := len(l.sc.Items)
 	defer func() { l.repaint(from, len(l.sc.Items), e.Paint, colorLine) }()
 	edge := it.nodeX() + it.nodeW()/2
-	dy := math.Min(l.u(8), it.h/4) + float64(index)*l.u(3)
+	dy := at.dy
 	reach := l.u(30)
 	y0, y1 := it.y-dy, it.y+dy
 	startX := edge + l.headAt(e.StartHead, edge, y0, -1, 0)
 	endX := edge + l.headAt(e.EndHead, edge, y1, -1, 0)
-	out := edge + l.u(12)
+	out := edge + at.out
 	segments := []scene.Segment{
 		{Cmd: 'M', To: l.point(startX, y0)},
 		{Cmd: 'L', To: l.point(out, y0)},
@@ -2069,8 +2077,51 @@ func (l *layouter) drawLoop(it *item, e *graph.Edge, index int) {
 	if len(e.Label) > 0 {
 		lines := l.wrap(e.Label, l.u(l.baseWrap())*l.narrow())
 		w, _ := l.abstract(l.textSize(lines))
-		l.drawLabel(lines, edge+l.u(40)+w/2, it.y)
+		l.drawLabel(lines, edge+at.label+w/2, it.y)
 	}
+}
+
+// marked mówi, czy krawędź ma zakończenie (grot, kółko, liczność) przy którymś końcu.
+func marked(e *graph.Edge) bool {
+	return (e.StartHead != "" && e.StartHead != graph.NoHead) || (e.EndHead != "" && e.EndHead != graph.NoHead)
+}
+
+// loopPlace to położenie pętli własnej względem boku pola po stronie +x (osie abstrakcyjne): połowa
+// rozstawu nóg, początek łuku i lewy brzeg podpisu.
+type loopPlace struct{ dy, out, label float64 }
+
+// loopPlaces rozmieszcza pętle własne pola. Pierwsza stoi tuż przy boku, a jej podpis za łukiem. Każda
+// następna zaczyna łuk za podpisem poprzedniej, a jej nogi biegną nad i pod podpisami wcześniejszych
+// pętli, więc łuki i podpisy się nie nakładają. Zwraca też miejsce potrzebne po stronie +x i połowę
+// wysokości pola, przy której nogi wszystkich pętli mieszczą się na boku.
+func (l *layouter) loopPlaces(it *item, loops []*graph.Edge) (places []loopPlace, extra, half float64) {
+	var prev loopPlace
+	var prevW, tallest float64
+	for i, e := range loops {
+		w, h := 0.0, 0.0
+		if len(e.Label) > 0 {
+			w, h = l.abstract(l.textSize(l.wrap(e.Label, l.u(l.baseWrap())*l.narrow())))
+		}
+		at := loopPlace{dy: math.Min(l.u(8), it.h/4), out: l.u(12), label: l.u(40)}
+		if i > 0 {
+			at.out = math.Max(prev.label+prevW, prev.out+l.u(30)) + l.u(6)
+			at.label = at.out + l.u(28)
+			step := l.u(3)
+			if marked(e) || marked(loops[i-1]) {
+				step = l.u(10) // groty i liczności sąsiednich nóg nie zachodzą na siebie
+			}
+			at.dy = math.Max(prev.dy+step, tallest/2+l.u(8)) // podkład podpisu ma margines u(4)
+			half = math.Max(half, at.dy+l.u(6))
+		}
+		places = append(places, at)
+		end := at.label
+		if w > 0 {
+			end += w + l.u(8)
+		}
+		extra = math.Max(extra, end)
+		prev, prevW, tallest = at, w, math.Max(tallest, h)
+	}
+	return places, extra, half
 }
 
 // bar mówi, czy pole jest belką rozwidlenia albo złączenia.

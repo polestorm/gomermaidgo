@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="558.34" height="286" viewBox="-12.17 -12 558.34 286" role="img" font-family="Arimo, Arial, 'Liberation Sans', sans-serif" font-size="16">
+<defs><clipPath id="label-holes-4cada330"><path d="M-12.17 -12 L546.17 -12 L546.17 274 L-12.17 274 M187.74 14 L187.74 34 L270.46 34 L270.46 14 M296.46 14 L296.46 34 L378.26 34 L378.26 14 M219.83 187 L219.83 207 L347.88 207 L347.88 187 M373.88 187 L373.88 207 L450.37 207 L450.37 187 M476.37 187 L476.37 207 L534.17 207 L534.17 187 M55.09 80 L55.09 100 L128.91 100 L128.91 80"/></clipPath></defs>
+<g fill="none" stroke="#3b4754" stroke-width="1.5">
+<g clip-path="url(#label-holes-4cada330)">
+<path d="M151.74 16 L163.74 16 C193.74 16 193.74 32 163.74 32 L151.74 32"/>
+<path d="M151.74 6 L272.46 6 C302.46 6 302.46 42 272.46 42 L151.74 42"/>
+<path d="M183.83 189 L195.83 189 C225.83 189 225.83 205 195.83 205 L183.83 205"/>
+<path d="M183.83 179 L349.88 179 C379.88 179 379.88 215 349.88 215 L183.83 215"/>
+<path d="M183.83 169 L452.37 169 C482.37 169 482.37 225 452.37 225 L183.83 225"/>
+<path d="M92 48 L92 132"/>
+</g>
+<line x1="158.74" y1="10" x2="158.74" y2="22"/>
+<line x1="164.74" y1="10" x2="164.74" y2="22"/>
+<line x1="162.74" y1="32" x2="151.74" y2="26"/>
+<line x1="162.74" y1="32" x2="151.74" y2="38"/>
+<circle cx="171.74" cy="32" r="5"/>
+<line x1="158.74" y1="0" x2="158.74" y2="12"/>
+<circle cx="168.74" cy="6" r="5"/>
+<line x1="158.74" y1="36" x2="158.74" y2="48"/>
+<circle cx="168.74" cy="42" r="5"/>
+<line x1="190.83" y1="183" x2="190.83" y2="195"/>
+<line x1="196.83" y1="183" x2="196.83" y2="195"/>
+<line x1="194.83" y1="205" x2="183.83" y2="199"/>
+<line x1="194.83" y1="205" x2="183.83" y2="211"/>
+<circle cx="203.83" cy="205" r="5"/>
+<line x1="190.83" y1="173" x2="190.83" y2="185"/>
+<circle cx="200.83" cy="179" r="5"/>
+<line x1="190.83" y1="209" x2="190.83" y2="221"/>
+<circle cx="200.83" cy="215" r="5"/>
+<line x1="194.83" y1="169" x2="183.83" y2="163"/>
+<line x1="194.83" y1="169" x2="183.83" y2="175"/>
+<circle cx="203.83" cy="169" r="5"/>
+<line x1="194.83" y1="225" x2="183.83" y2="219"/>
+<line x1="194.83" y1="225" x2="183.83" y2="231"/>
+<circle cx="203.83" cy="225" r="5"/>
+<line x1="98" y1="55" x2="86" y2="55"/>
+<line x1="98" y1="61" x2="86" y2="61"/>
+<line x1="92" y1="121" x2="86" y2="132"/>
+<line x1="92" y1="121" x2="98" y2="132"/>
+<circle cx="92" cy="112" r="5"/>
+</g>
+<g stroke="#55657a" stroke-width="1.5">
+<rect x="31.74" y="0" width="120" height="48" fill="#eef2f7"/>
+<rect x="-0.17" y="132" width="184" height="130" fill="#ffffff"/>
+<rect x="-0.17" y="132" width="184" height="40" fill="#eef2f7"/>
+</g>
+<g stroke="#8a94a3" stroke-width="1">
+<line x1="-0.17" y1="202" x2="183.83" y2="202"/>
+<line x1="-0.17" y1="232" x2="183.83" y2="232"/>
+</g>
+<g fill="#1b1f24" text-anchor="middle">
+<text x="91.74" y="29.6">DZIAL</text>
+<text x="229.1" y="29.6">nadrzędny</text>
+<text x="337.36" y="29.6">łączy się z</text>
+<text x="91.83" y="157.6">PRACOWNIK</text>
+</g>
+<g fill="#1b1f24">
+<text x="9.83" y="192.6">int</text>
+<text x="46.73" y="192.6">id</text>
+<text x="152.12" y="192.6">PK</text>
+<text x="9.83" y="222.6">int</text>
+<text x="46.73" y="222.6">szef_id</text>
+<text x="152.12" y="222.6">FK</text>
+<text x="9.83" y="252.6">int</text>
+<text x="46.73" y="252.6">zastepca_id</text>
+<text x="152.12" y="252.6">FK</text>
+</g>
+<g fill="#1b1f24" text-anchor="middle">
+<text x="283.86" y="202.6">jest przełożonym</text>
+<text x="412.13" y="202.6">zastępuje</text>
+<text x="505.27" y="202.6">mentor</text>
+<text x="92" y="95.6">zatrudnia</text>
+</g>
+</svg>

@@ -1,0 +1,9 @@
+%% REQ: LAY-034
+%% Tytuł: Kilka pętli własnych jednego pola
+%% Sprawdza: pętle z podpisami jednej i dwóch linii oraz bez podpisu stoją jedna w drugiej; groty nie nachodzą na siebie; w układzie LR pętle są pod polem.
+flowchart LR
+    Wniosek -->|poprawka| Wniosek
+    Wniosek -->|ponowna<br>weryfikacja| Wniosek
+    Wniosek --> Wniosek
+    Wniosek --> Decyzja
+    Decyzja -->|odwołanie| Decyzja

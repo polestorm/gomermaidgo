@@ -1,0 +1,8 @@
+flowchart LR
+node Wniosek rect "Wniosek"
+node Decyzja rect "Decyzja"
+edge Wniosek -> Wniosek normal none/arrow len=1 "poprawka"
+edge Wniosek -> Wniosek normal none/arrow len=1 "ponowna\nweryfikacja"
+edge Wniosek -> Wniosek normal none/arrow len=1
+edge Wniosek -> Decyzja normal none/arrow len=1
+edge Decyzja -> Decyzja normal none/arrow len=1 "odwołanie"
