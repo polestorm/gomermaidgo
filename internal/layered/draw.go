@@ -751,6 +751,9 @@ func (l *layouter) prepareRoutes() {
 				l.assignTracks(lv.routes)
 			}
 		}
+		if !l.o.CurvedEdges {
+			l.dropJogs(lv)
+		}
 		f := frame{lv.vertical, lv.flip, lv.ox, lv.oy}
 		if _, ok := groups[f]; !ok {
 			frames = append(frames, f)
