@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- A compact layout for graphs: `mermaid.WithCompact(true)`, the line `%% layout: compact` or the `-compact on` flag
+  put ranks closer together and the tracks of bent edges closer to each other, so an LR drawing gets narrower and a
+  TB drawing lower; boxes and text keep their size (LAY-036, ADR 0019). An LR map of 15 nodes with 37 labelled edges
+  gets 21% narrower. Off by default; drawings without it are unchanged.
+
 ### Fixed
 
 - A long edge no longer steps aside and back when it could run straight: a step is removed when the straight line

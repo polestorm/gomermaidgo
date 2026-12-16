@@ -73,7 +73,7 @@ func parse(args []string, stderr io.Writer) (*job, error) {
 	var fontPath, family, background, input, themeName string
 	var size float64
 	var colors, shadows, curved, emojiText, classes bool
-	var fitMode, foldMode, foldType, foldChains, foldRanks string
+	var fitMode, foldMode, foldType, foldChains, foldRanks, compact string
 	var fitRatio float64
 	both := func(p *string, short, long, usage string) {
 		fs.StringVar(p, short, "", usage)
@@ -102,6 +102,7 @@ func parse(args []string, stderr io.Writer) (*job, error) {
 	fs.StringVar(&foldMode, "fold", "", "fold a long, simple graph diagram into rows (LR) or columns (TB): auto (default) or off")
 	fs.StringVar(&foldRanks, "fold-ranks", "", "spread a long rank of leaves of one node into staggered sub-ranks in a graph diagram: off (default) or auto")
 	fs.StringVar(&foldChains, "fold-chains", "", "fold long chains of nodes inside a graph diagram into columns (TB) or rows (LR): off (default) or auto")
+	fs.StringVar(&compact, "compact", "", "draw graph diagrams more densely, with ranks closer together: on or off (default)")
 	fs.StringVar(&foldType, "fold-type", "", "how a folded diagram continues: return (default; every row in the same direction) or snake (every other row reversed)")
 	// Flagi mermaid-cli bez odpowiednika: wygląd jest własny, a wynik wektorowy.
 	ignored := map[string]*string{}
@@ -171,6 +172,13 @@ func parse(args []string, stderr io.Writer) (*job, error) {
 		j.opts = append(j.opts, mermaid.WithFoldRanks(foldRanks))
 	default:
 		return nil, fmt.Errorf("-fold-ranks must be auto or off, not %q", foldRanks)
+	}
+	switch compact {
+	case "":
+	case "on", "off":
+		j.opts = append(j.opts, mermaid.WithCompact(compact == "on"))
+	default:
+		return nil, fmt.Errorf("-compact must be on or off, not %q", compact)
 	}
 	switch foldType {
 	case "":

@@ -95,6 +95,7 @@ type config struct {
 	foldType   string  // "", "return", "snake"
 	foldChains string  // "", "auto", "off"
 	foldRanks  string  // "", "auto", "off"
+	compact    string  // "", "on", "off"
 	curved     bool
 	theme      string
 	themeSet   bool
@@ -210,6 +211,21 @@ func WithFoldChains(mode string) Option { return func(c *config) { c.foldChains 
 // if the drawing gains at least 20% of scale on an A4 page. In the source: "%% layout: fold-ranks"
 // (auto) and "%% layout: nofold-ranks" (off); the option takes precedence over the source.
 func WithFoldRanks(mode string) Option { return func(c *config) { c.foldRanks = mode } }
+
+// WithCompact(true) draws graphs (flowcharts, class, state, entity relationship and requirement
+// diagrams) more densely: ranks stand closer together, so straight edges are shorter, and the
+// crosswise segments of bent edges run on tracks closer to each other. Boxes, text and the space
+// between boxes of one rank stay the same, so an LR drawing gets narrower and a TB drawing lower.
+// The default is off. In the source: "%% layout: compact" (on) and "%% layout: nocompact" (off);
+// the option takes precedence over the source.
+func WithCompact(on bool) Option {
+	return func(c *config) {
+		c.compact = "off"
+		if on {
+			c.compact = "on"
+		}
+	}
+}
 
 // WithFoldType selects the way of moving on to the next row: FoldReturn (the default) or FoldSnake.
 // In the source: "%% layout: fold return" or "%% layout: fold snake".
@@ -427,6 +443,18 @@ func foldRanks(c config, source string) bool {
 		}
 	}
 	return mode == FoldAuto
+}
+
+// compactDirective ustawia w źródle układ zwarty (WithCompact).
+var compactDirective = syntax.Lazy(`(?m)^\s*%%\s*layout:\s*(compact|nocompact)\s*$`)
+
+// compact rozstrzyga układ zwarty: opcja, potem linia w źródle, domyślnie wyłączony.
+func compact(c config, source string) bool {
+	if c.compact != "" {
+		return c.compact == "on"
+	}
+	m := compactDirective.FindStringSubmatch(source)
+	return m != nil && m[1] == "compact"
 }
 
 // foldType rozstrzyga sposób zwijania: opcja, potem linia w źródle, domyślnie powrót.
@@ -659,7 +687,7 @@ func buildScene(source string, opts []Option) (*scene.Scene, *font.Face, error) 
 		} else if styled, err = styledMeasure(c.boldData, c.italicData); err != nil {
 			return nil, nil, err
 		}
-		return layered.Layout(g, layered.Options{Measure: measure, MeasureStyled: styled, FontSize: c.fontSize, FontFamily: c.fontFamily, Background: c.background, Colors: c.colors, Shadows: c.shadows, CurvedEdges: c.curved, NoWrap: c.wrap.off, WrapWidth: c.wrap.width, Fit: fitMode(c, source), FitRatio: c.fitRatio, Fold: foldMode(c, source), FoldType: foldType(c, source), FoldChains: foldChains(c, source), FoldRanks: foldRanks(c, source)}), face, nil
+		return layered.Layout(g, layered.Options{Measure: measure, MeasureStyled: styled, FontSize: c.fontSize, FontFamily: c.fontFamily, Background: c.background, Colors: c.colors, Shadows: c.shadows, CurvedEdges: c.curved, NoWrap: c.wrap.off, WrapWidth: c.wrap.width, Fit: fitMode(c, source), FitRatio: c.fitRatio, Fold: foldMode(c, source), FoldType: foldType(c, source), FoldChains: foldChains(c, source), FoldRanks: foldRanks(c, source), Compact: compact(c, source)}), face, nil
 	}
 	d, err := sequence.Parse(source)
 	if err != nil {

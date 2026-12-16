@@ -74,6 +74,7 @@ with and without it.
 | How folded rows continue: `return` or `snake` | `return` | `%% layout: fold snake` | `WithFoldType` | `-fold-type` |
 | Fold a long chain inside a diagram | off | `%% layout: fold-chains` | `WithFoldChains` | `-fold-chains` |
 | Stagger a long rank of leaves | off | `%% layout: fold-ranks` | `WithFoldRanks` | `-fold-ranks` |
+| Compact: ranks closer together | off | `%% layout: compact` / `nocompact` | `WithCompact` | `-compact` |
 
 - Fitting: a graph drawing at least twice as wide as it is tall (`WithFitRatio`) is laid out again with narrower
   fields, and the version that fits the page at the largest scale is kept.
@@ -83,6 +84,9 @@ with and without it.
   that makes the drawing at least 20% larger on the page.
 - Rank staggering: a node with six or more leaves stands them in two staggered ranks instead of one very long rank,
   under the same 20% condition.
+- Compact layout: ranks stand closer together and the crosswise segments of bent edges run on denser tracks, so an
+  LR drawing gets narrower and a TB drawing lower (about 10–20% on graphs with many labelled or bent edges). Boxes and
+  text keep their size. It is not tied to the page: use it when you want more of a large graph on one screen.
 
 An option passed in Go or on the command line takes precedence over the line in the source.
 

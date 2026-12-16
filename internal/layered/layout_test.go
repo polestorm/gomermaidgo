@@ -68,6 +68,12 @@ func corpusScenes(t *testing.T) map[string]*scene.Scene {
 				g.Direction = d
 				out[dir+"/"+filepath.Base(f)+" "+string(d)] = Layout(g, Options{Measure: font.ApproxTextWidth, FontSize: 16})
 			}
+			// LAY-036: układ zwarty spełnia te same reguły.
+			for _, d := range []graph.Direction{graph.TopBottom, graph.LeftRight} {
+				g := parse(t, f)
+				g.Direction = d
+				out[dir+"/"+filepath.Base(f)+" "+string(d)+" compact"] = Layout(g, Options{Measure: font.ApproxTextWidth, FontSize: 16, Compact: true})
+			}
 		}
 	}
 	return out

@@ -51,7 +51,10 @@ type Options struct {
 	// węzła) na dwie podwarstwy ustawione zygzakiem, gdy rysunek zyskuje na tym co
 	// najmniej 20% skali na stronie A4 (LAY-025).
 	FoldRanks bool
-	chainBad  *bool // ustawiane, gdy blok łańcucha musiałby być przecięty (próba w foldChains)
+	// Compact zwęża odstępy między warstwami: krótsze proste krawędzie i gęstsze tory odcinków
+	// poprzecznych (LAY-036). Pola, napisy i odstępy w warstwie się nie zmieniają.
+	Compact  bool
+	chainBad *bool // ustawiane, gdy blok łańcucha musiałby być przecięty (próba w foldChains)
 
 	// NoWrap wyłącza automatyczne łamanie napisów (konfiguracja Mermaid „markdownAutoWrap: false”
 	// albo „wrap: false”): zostają przełamania autora; łamie się tylko linia szersza niż authorLimit.
@@ -2807,11 +2810,15 @@ func (l *layouter) position(lv *level) (width, height float64) {
 			continue
 		}
 		// Warstwa samych punktów na ramce potrzebuje tylko miejsca na łuk krawędzi.
-		gap := l.u(44)
+		base, loose, mid, cross, track, turn := l.u(44), l.u(30), l.u(34), l.u(42), l.u(14), l.u(10)
+		if l.o.Compact {
+			base, loose, mid, cross, track, turn = l.u(26), l.u(18), l.u(22), l.u(28), l.u(8), l.u(6)
+		}
+		gap := base
 		if portsOnly(row) || portsOnly(lv.ranks[r-1]) {
 			gap = l.u(24)
 		} else if !anyReal(row) || !anyReal(lv.ranks[r-1]) {
-			gap = l.u(30)
+			gap = loose
 		} else if turns == 0 && lv.sub != nil && l.g.Kind == "state" {
 			// Wnętrze stanu złożonego: proste strzałki są krótsze niż na poziomie głównym, bo
 			// ramka i tak zajmuje miejsce, a jej zawartość czyta się jako jedną całość.
@@ -2822,12 +2829,12 @@ func (l *layouter) position(lv *level) (width, height float64) {
 		// Najniższy tor zostawia przed grotem kawałek prostej (LAY-024); kolejne tory mają odstęp jak
 		// dotąd, a rozsuwają się tylko w miejscu, które już jest (assignTracks). Encje dostają odstęp niżej, według swoich znaczników liczności.
 		if !l.o.CurvedEdges && turns > 0 && anyReal(row) && l.g.Kind != "er" {
-			gap = math.Max(gap, l.u(34)+float64(turns-1)*l.u(14))
+			gap = math.Max(gap, mid+float64(turns-1)*track)
 			// Odcinki biegnące w przeciwne strony, których zakresy się pokrywają, przecinają zejścia
 			// drugiej krawędzi: górny tor stoi wtedy dalej od pól nad odstępem, a tory dalej od siebie,
 			// żeby mostek nie siedział w narożniku ani przy polu (assignTracks, LAY-003).
 			if overlapping(right, left) {
-				gap = math.Max(gap, l.u(42)+float64(turns-1)*l.u(14))
+				gap = math.Max(gap, cross+float64(turns-1)*track)
 			}
 		}
 		// Tory z zakrętem przy znacznikach liczności (encje, klasy): zapasy przy polach nad odstępem
@@ -2847,12 +2854,12 @@ func (l *layouter) position(lv *level) (width, height float64) {
 			// Zwykłe groty mieszczą się w dotychczasowych odstępach; większego potrzebują tylko znaczniki
 			// sięgające dalej od pola (liczności, otwarty grot).
 			if math.Max(above, below) > l.u(18)+0.5 {
-				gap = math.Max(gap, above+below+float64(turns-1)*l.u(14))
+				gap = math.Max(gap, above+below+float64(turns-1)*track)
 			}
 		}
 		// Krawędzie łamane: każdy odcinek poprzeczny potrzebuje własnego toru.
 		if !l.o.CurvedEdges && turns > 2 {
-			gap = math.Max(gap, math.Min(l.u(30)+float64(turns)*l.u(10), l.u(160)))
+			gap = math.Max(gap, math.Min(l.u(30)+float64(turns)*turn, l.u(160)))
 		}
 		gaps[r] = gap
 	}

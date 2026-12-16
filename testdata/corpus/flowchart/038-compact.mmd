@@ -1,0 +1,14 @@
+%% REQ: LAY-036
+%% Tytuł: Układ zwarty
+%% Sprawdza: schemat LR z etykietami na krawędziach i skrętami w odstępach; warstwy stoją bliżej siebie, a tory odcinków poprzecznych gęściej niż w układzie zwykłym.
+%% layout: compact
+flowchart LR
+    K[Klienci] -->|4| Z[Zamówienia]
+    K -->|2| F[Faktury]
+    Z -->|7| M[Magazyn]
+    Z -->|3| F
+    M -->|1| F
+    F -->|5| P[Płatności]
+    M -->|2| P
+    P -->|3| R[Raporty]
+    K -->|1| R

@@ -29,7 +29,7 @@ precedence over the source where both set the same thing.
 | `flowchart.wrappingWidth` | supported | the wrapping limit for text in fields and on edges (COM-008) |
 | `darkMode` | through the theme | equivalent: `theme: dark` |
 | `fontFamily`, `fontSize` | only from the call | `WithFont`, `WithFontSize`; the source does not change the document's typeface |
-| `layout` (`dagre`, `elk`), `elk.*` | ignored | own layered layout; own directives `%% layout: swimlanes`, `fit`/`nofit`, `fold`/`nofold`, `fold-chains`, `fold-ranks` |
+| `layout` (`dagre`, `elk`), `elk.*` | ignored | own layered layout; own directives `%% layout: swimlanes`, `fit`/`nofit`, `fold`/`nofold`, `fold-chains`, `fold-ranks`, `compact`/`nocompact` |
 | `look` (`handDrawn`), `handDrawnSeed` | ignored | a single drawing style |
 | `flowchart.nodeSpacing`, `rankSpacing`, `padding`, `diagramPadding`, `subGraphTitleMargin`, `curve` | ignored | fixed spacing, relative to the font; curves: `WithCurvedEdges` |
 | `maxTextSize`, `maxEdges` | ignored | own fixed limits; the source is external data and cannot raise them |
@@ -126,6 +126,11 @@ flag.
 A field with six or more leaves can stand them in two staggered ranks instead of one very long rank
 (LAY-025), e.g. an LR flowchart with one field branching out to many fields. Also an option, off by default:
 `%% layout: fold-ranks`, `WithFoldRanks`, the `-fold-ranks` flag.
+
+A compact layout puts ranks closer together and the tracks of bent edges closer to each other (LAY-036): 26 px
+between ranks instead of 44, 8 px between tracks instead of 14. Boxes, text and the space between boxes of one rank
+stay the same. An option, off by default: `%% layout: compact` (`nocompact` turns it off), `WithCompact`, the
+`-compact on|off` flag.
 
 ### Outside the profile (error `flowchart-unsupported`)
 
