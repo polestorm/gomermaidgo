@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A long edge no longer steps aside and back when it could run straight: a step is removed when the straight line
+  touches no node, label or other line and crosses no more lines than before (LAY-035). Most drawings are unchanged;
+  dense ones lose some needless steps.
+
 ## v0.3.2 — 2026-12-16
 
 Fuzzed for 72 core hours without a failure (`mermaid`, `pdf` and `png` 24 core hours each), see
@@ -26,9 +34,6 @@ Fuzzed for 72 core hours without a failure (`mermaid`, `pdf` and `png` 24 core h
   in one spot. They now nest: each loop starts past the label of the previous one, its legs pass above and below the
   earlier labels, and arrowheads and cardinalities of neighbouring legs stand apart. The node grows taller when its
   side is too short (LAY-034). A node with a single loop looks as before.
-- A long edge no longer steps aside and back when it could run straight: a step is removed when the straight line
-  touches no node, label or other line and crosses no more lines than before (LAY-035). Most drawings are unchanged;
-  dense ones lose some needless steps.
 
 ### Changed
 
