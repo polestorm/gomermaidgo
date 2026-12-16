@@ -1,6 +1,9 @@
 package layered
 
-import "math"
+import (
+	"math"
+	"sort"
+)
 
 // dropJogs usuwa zbędne uskoki długich krawędzi (LAY-035). Uskok to odcinek, którego końce stoją
 // w różnych miejscach w poprzek osi warstw: rysowany jest wtedy z częścią poprzeczną na własnym
@@ -12,13 +15,17 @@ import "math"
 func (l *layouter) dropJogs(lv *level) {
 	c := &jogScene{}
 	c.boxes = l.jogBoxes(lv)
+	c.nodes = l.jogNodes(lv, nil)
 	for _, r := range lv.routes {
 		if r.labelAt != nil {
 			c.labelled = append(c.labelled, r)
 		}
+		if r.e.label != nil {
+			c.withLabel = append(c.withLabel, r)
+		}
 	}
 	for pass := 0; pass < 2; pass++ {
-		c.pieces = runPieces(lv, c.pieces[:0])
+		c.index(lv)
 		changed := false
 		for _, r := range lv.routes {
 			if r.flat || r.side || r.sideIn || r.labelAt != nil {
@@ -38,6 +45,10 @@ func (l *layouter) dropJogs(lv *level) {
 		}
 	}
 }
+
+// maxJogTries to najwięcej prób usunięcia uskoku na poziom. Zwykłe diagramy potrzebują ich setek;
+// limit dotyczy grafów z setkami krawędzi o wielu warstwach (wejścia z fuzzingu: 20–30 tysięcy prób).
+const maxJogTries = 10_000
 
 // dropJog próbuje usunąć uskok na odcinku i trasy r: forward przesuwa punkty za uskokiem (aż do
 // następnego uskoku) w oś punktu przed nim, w przeciwnym razie punkty przed uskokiem w oś punktu za
@@ -87,6 +98,12 @@ func (l *layouter) dropJog(lv *level, c *jogScene, r *edgeRoute, i int, forward 
 	if d := r.e.label; d != nil && d.y >= math.Min(r.pts[from].y, r.pts[to].y)-0.5 && d.y <= math.Max(r.pts[from].y, r.pts[to].y)+0.5 {
 		return false // etykieta tej krawędzi stoi na przesuwanym odcinku
 	}
+	// Gęsty graf: prób są dziesiątki tysięcy. Po maxJogTries pozostałe uskoki zostają, jak są; limit
+	// liczy próby, nie czas, więc wynik jest powtarzalny.
+	if c.tries >= maxJogTries {
+		return false
+	}
+	c.tries++
 	if !l.runFree(c, r, x, y0, y1) {
 		return false
 	}
@@ -104,23 +121,135 @@ func (l *layouter) dropJog(lv *level, c *jogScene, r *edgeRoute, i int, forward 
 	if gone {
 		delete(r.track, next)
 	}
-	if (!gone && !l.jogFits(lv, r, next, savedNext)) || routeCrossings(c, r, lo, hi) > before {
+	if (!gone && !c.fits(l, lv, r, next, savedNext)) || routeCrossings(c, r, lo, hi) > before {
 		for k := from; k <= to; k++ {
 			r.pts[k].x = saved[k-from]
 		}
 		r.track[i], r.track[next] = savedTrack, savedNext
 		return false
 	}
-	c.pieces = runPieces(lv, c.pieces[:0]) // zmiana jest rzadka wobec prób: lista od nowa
+	c.update(r) // zmieniła się tylko trasa r
 	return true
 }
 
 // jogScene to listy liczone raz na przebieg dropJogs: pola i etykiety (jogBoxes) oraz odcinki tras
-// (runPieces), żeby sprawdzenie jednej próby nie przeglądało całego poziomu od nowa.
+// (runPieces), żeby sprawdzenie jednej próby nie przeglądało całego poziomu od nowa. Odcinki wzdłuż
+// osi warstw są posortowane według x, części poprzeczne według y: próba przegląda tylko odcinki
+// w pobliżu, bo w gęstym grafie prób i odcinków są tysiące.
 type jogScene struct {
 	boxes    []jogRect
 	pieces   []runPiece
+	along    []runPiece   // odcinki wzdłuż osi warstw według x
+	across   []runPiece   // części poprzeczne według y0
 	labelled []*edgeRoute // trasy z etykietą na odcinku poziomym (labelAt)
+	// Dla jogCheck, które daje ten sam wynik co jogFits, ale bez przeglądania wszystkich punktów
+	// warstw i map torów przy każdej próbie.
+	nodes     []jogNode
+	withLabel []*edgeRoute
+	tries     int        // próby dropJog doprowadzone do sprawdzenia (maxJogTries)
+	tracks    []trackSeg // według x0
+	span      float64    // najdłuższa część pozioma w tracks (x1−x0)
+	check     jogCheck
+}
+
+// fits to jogFits(lv, r, i, y) na listach policzonych w index.
+func (c *jogScene) fits(l *layouter, lv *level, r *edgeRoute, i int, y float64) bool {
+	// Tylko części poziome, które mogą zachodzić na odcinek w osi x (lista według x0; reset i tak
+	// sprawdza każdą dokładnie).
+	x0, x1 := math.Min(r.pts[i].x, r.pts[i+1].x), math.Max(r.pts[i].x, r.pts[i+1].x)
+	a := sort.Search(len(c.tracks), func(k int) bool { return c.tracks[k].x0 >= x0-c.span })
+	b := sort.Search(len(c.tracks), func(k int) bool { return c.tracks[k].x0 > x1 })
+	if b < a {
+		b = a
+	}
+	c.check.reset(l, lv, r, i, c.tracks[a:b], c.nodes, c.withLabel)
+	return c.check.fits(y)
+}
+
+// index zbiera odcinki tras poziomu i układa je według położenia.
+func (c *jogScene) index(lv *level) {
+	c.pieces = runPieces(lv, c.pieces[:0])
+	c.along, c.across = c.along[:0], c.across[:0]
+	for _, p := range c.pieces {
+		if p.cross {
+			c.across = append(c.across, p)
+		} else {
+			c.along = append(c.along, p)
+		}
+	}
+	c.tracks = trackSegs(lv, c.tracks)
+	c.span = 0
+	for _, t := range c.tracks {
+		c.span = math.Max(c.span, t.x1-t.x0)
+	}
+	sort.Slice(c.tracks, func(a, b int) bool { return c.tracks[a].x0 < c.tracks[b].x0 })
+	sort.Slice(c.along, func(a, b int) bool { return c.along[a].x < c.along[b].x })
+	sort.Slice(c.across, func(a, b int) bool { return c.across[a].y0 < c.across[b].y0 })
+}
+
+// update wymienia w listach odcinki i części poziome trasy r na jej obecne, bez sortowania całości:
+// w gęstym grafie udanych prób są setki, a odcinków tysiące.
+func (c *jogScene) update(r *edgeRoute) {
+	keep := func(ps []runPiece) []runPiece {
+		out := ps[:0]
+		for _, p := range ps {
+			if p.r != r {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	c.along, c.across = keep(c.along), keep(c.across)
+	for _, p := range runPieces1(r, nil) {
+		if p.cross {
+			k := sort.Search(len(c.across), func(k int) bool { return c.across[k].y0 > p.y0 })
+			c.across = append(c.across, runPiece{})
+			copy(c.across[k+1:], c.across[k:])
+			c.across[k] = p
+		} else {
+			k := sort.Search(len(c.along), func(k int) bool { return c.along[k].x > p.x })
+			c.along = append(c.along, runPiece{})
+			copy(c.along[k+1:], c.along[k:])
+			c.along[k] = p
+		}
+	}
+	tracks := c.tracks[:0]
+	for _, t := range c.tracks {
+		if t.r != r {
+			tracks = append(tracks, t)
+		}
+	}
+	for k, t := range r.track {
+		if k+1 < len(r.pts) && !r.flat && !(k == 0 && r.side) {
+			seg := trackSeg{r, t, math.Min(r.pts[k].x, r.pts[k+1].x), math.Max(r.pts[k].x, r.pts[k+1].x)}
+			c.span = math.Max(c.span, seg.x1-seg.x0)
+			at := sort.Search(len(tracks), func(k int) bool { return tracks[k].x0 > seg.x0 })
+			tracks = append(tracks, trackSeg{})
+			copy(tracks[at+1:], tracks[at:])
+			tracks[at] = seg
+		}
+	}
+	c.tracks = tracks
+}
+
+// alongIn zwraca odcinki wzdłuż osi o x ściśle między lo i hi.
+func (c *jogScene) alongIn(lo, hi float64) []runPiece {
+	i := sort.Search(len(c.along), func(k int) bool { return c.along[k].x > lo })
+	j := sort.Search(len(c.along), func(k int) bool { return c.along[k].x >= hi })
+	if j < i {
+		return nil
+	}
+	return c.along[i:j]
+}
+
+// acrossIn zwraca części poprzeczne o y ściśle między lo i hi.
+func (c *jogScene) acrossIn(lo, hi float64) []runPiece {
+	i := sort.Search(len(c.across), func(k int) bool { return c.across[k].y0 > lo })
+	j := sort.Search(len(c.across), func(k int) bool { return c.across[k].y0 >= hi })
+	if j < i {
+		return nil
+	}
+	return c.across[i:j]
 }
 
 // jogRect to prostokąt pola albo etykiety z zapasem u(4); owner: etykieta, której krawędź może przez
@@ -200,8 +329,8 @@ func (l *layouter) runFree(c *jogScene, r *edgeRoute, x, y0, y1 float64) bool {
 		}
 	}
 	m, near := l.u(4), l.u(8)
-	for _, p := range c.pieces {
-		if p.r == r || p.cross {
+	for _, p := range c.alongIn(x-near, x+near) {
+		if p.r == r {
 			continue
 		}
 		if math.Abs(p.x-x) < near && p.y1 > y0 && p.y0 < y1 {
@@ -233,18 +362,8 @@ func routeCrossings(c *jogScene, r *edgeRoute, lo, hi int) int {
 		}
 	}
 	n := 0
-	for _, b := range c.pieces {
-		if b.r == r {
-			continue
-		}
-		// Odcinek poza prostokątem obejmującym zmienione odcinki niczego nie przetnie.
-		if b.cross {
-			if b.y0 <= y0 || b.y0 >= y1 || b.x1 <= x0 || b.x0 >= x1 {
-				continue
-			}
-		} else if b.x <= x0 || b.x >= x1 || b.y1 <= y0 || b.y0 >= y1 {
-			continue
-		}
+	// Odcinek poza prostokątem obejmującym zmienione odcinki niczego nie przetnie.
+	count := func(b runPiece) {
 		for _, a := range own {
 			if a.cross == b.cross {
 				continue
@@ -256,6 +375,16 @@ func routeCrossings(c *jogScene, r *edgeRoute, lo, hi int) int {
 			if h.y0 > v.y0 && h.y0 < v.y1 && v.x > h.x0 && v.x < h.x1 {
 				n++
 			}
+		}
+	}
+	for _, b := range c.acrossIn(y0, y1) {
+		if b.r != r && b.x1 > x0 && b.x0 < x1 {
+			count(b)
+		}
+	}
+	for _, b := range c.alongIn(x0, x1) {
+		if b.r != r && b.y1 > y0 && b.y0 < y1 {
+			count(b)
 		}
 	}
 	return n

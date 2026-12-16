@@ -13,7 +13,8 @@
 
 - A long edge no longer steps aside and back when it could run straight: a step is removed when the straight line
   touches no node, label or other line and crosses no more lines than before (LAY-035). Most drawings are unchanged;
-  dense ones lose some needless steps.
+  dense ones lose some needless steps. In a very dense graph (hundreds of edges over many ranks) the search stops
+  after 10,000 tries, so it adds at most about half a second (ADR 0020).
 
 ## v0.3.2 — 2026-12-16
 

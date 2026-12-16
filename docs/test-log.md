@@ -403,3 +403,21 @@ core hours are wall-clock × 6 × 10/18), planned 7 h 12 min wall-clock each (24
 | `png` `FuzzRender` | 00:16–07:28 | 24.0 | 338,806,863 | 5,964 | PASS |
 
 72 core hours, 2,576,617,793 executions, no failure. No new seeds. The job's fuzz cache was removed.
+
+### 2026-12-16, `a7e24df`, M5 Pro (finished, two slow inputs)
+
+Campaign for the compact layout (LAY-036, ADR 0019) and the removal of needless jogs (LAY-035), the candidate for
+v0.3.3, submitted with `fuzzboard submit`. M5 Pro (darwin/arm64), go1.26.6, start 2026-12-16 07:41, 4 processes per
+fuzzer (12 in total), planned 6 h wall-clock each (24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 07:41–13:41 | 24.0 | 1,303,124,997 | 7,593 | PASS |
+| `pdf` `FuzzRender` | 07:41–08:37 | 3.7 | 14,277,269 | 2,617 | stopped: time limit of one input (`08dc5457ba806341`) |
+| `png` `FuzzRender` | 07:41–12:11 | 18.0 | 148,937,141 | 5,071 | stopped: time limit of one input (`ccf9b034bb6cd0cf`) |
+
+Both inputs are one-line flowcharts whose `&` lists give hundreds of edges over many ranks, within the limits of
+ADR 0018. The worker gave up waiting after 10 s (`panic: deadlocked!`). Measured on the owner's MacBook Air M4 with
+plain `go test`: 3.8 and 4.0 s on `a7e24df`, 0.7 and 0.9 s on v0.3.2; the difference was the removal of needless
+jogs (LAY-035), now faster and limited to 10,000 tries per layout level (ADR 0020): 1.2 and 1.3 s. Both inputs
+were added to `testdata/fuzz`. The job's fuzz cache was removed.
