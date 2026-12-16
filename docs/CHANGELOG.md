@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.3.2 — 2026-12-16
+
+Fuzzed for 72 core hours without a failure (`mermaid`, `pdf` and `png` 24 core hours each), see
+[test-log.md](test-log.md).
 
 ### Changed (limits)
 

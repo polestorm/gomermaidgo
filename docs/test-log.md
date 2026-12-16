@@ -13,6 +13,7 @@ given both as wall-clock time and as core hours (processes × wall-clock time); 
 | v0.2.0 | 2026-12-13 | library code of `e63f04f` | 48.9 core hours on `e63f04f`: `mermaid` and `pdf` 24 core hours each (6 h × 4) without a failure, `png` stopped after 0.9 core hours on a slow input (known limit, owner's decision to release) |
 | v0.3.0 | 2026-12-14 | library code of `5ef368e` | 72 core hours on `5ef368e`: `mermaid`, `pdf` and `png` 24 core hours each (6 h × 4) without a failure; also 72 core hours without a failure on `80f5839` (the layout speed-up alone) |
 | v0.3.1 | 2026-12-14 | library code of `3558825` | 48.3 core hours on `3558825`: `mermaid` 24 core hours without a failure; `pdf` and `png` stopped after 11.6 and 12.7 core hours, each on a slow input (known limit, owner's decision to release) |
+| v0.3.2 | 2026-12-16 | library code of `43d28c7` | 72 core hours on `43d28c7`: `mermaid`, `pdf` and `png` 24 core hours each (7 h 12 min × 6 processes on pgx2, counted × 10/18) without a failure |
 
 ## Fuzzing
 
@@ -388,3 +389,17 @@ whose `&` lists give 920–984 edges, each at least 16 ranks long (about 15,000 
 nodes. They finish, but the worker gave up waiting after 10 s (`panic: deadlocked!`). Measured on the owner's MacBook Air
 M4 with plain `go test` on `704310d`: `c4e2f3d91cdb56dc` 7.8 s, `283290840d40c5aa` 5.0 s, `f186451a3c8bc961` 8.0 s.
 All three were added to `testdata/fuzz`. The jobs' fuzz caches were removed.
+
+### 2026-12-16, `43d28c7`, pgx2
+
+Campaign for the limit on the total length of a graph's edges (ADR 0018), the candidate for v0.3.2, submitted with
+`fuzzboard submit`. pgx2 (linux/arm64, GB10), go1.26.6, start 2026-12-16 00:16, 6 processes per fuzzer (18 in total, so
+core hours are wall-clock × 6 × 10/18), planned 7 h 12 min wall-clock each (24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 00:16–07:28 | 24.0 | 1,738,465,926 | 8,024 | PASS |
+| `pdf` `FuzzRender` | 00:16–07:28 | 24.0 | 499,345,004 | 6,752 | PASS |
+| `png` `FuzzRender` | 00:16–07:28 | 24.0 | 338,806,863 | 5,964 | PASS |
+
+72 core hours, 2,576,617,793 executions, no failure. No new seeds. The job's fuzz cache was removed.
