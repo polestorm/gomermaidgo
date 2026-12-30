@@ -121,8 +121,17 @@ func (l *layouter) textBlock(lines []string, cx, cy float64, role string) {
 		y := top + float64(k)*l.lh + l.lh/2 + 0.35*l.fs
 		if graph.HasMarks(s) {
 			// Linia z wyróżnieniami: fragmenty w różnych stylach stoją jeden za drugim.
+			segs := graph.Segments(s)
+			if len(segs) == 1 {
+				// One style for the whole line: anchored in the middle, so that a viewer that draws
+				// the style narrower or wider than measured keeps the text centred.
+				r := segs[0]
+				l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: role, X: cx, Y: y, W: l.runWidth(r), H: l.lh,
+					Text: strings.TrimSpace(r.Text), Anchor: "middle", Bold: r.Bold, Italic: r.Italic, Fill: colorText})
+				continue
+			}
 			x := cx - l.width(s)/2
-			for _, r := range graph.Segments(s) {
+			for _, r := range segs {
 				w := l.runWidth(r)
 				l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: role, X: x, Y: y, W: w, H: l.lh,
 					Text: strings.TrimRight(r.Text, " \t"), Anchor: "start", Bold: r.Bold, Italic: r.Italic, Fill: colorText})

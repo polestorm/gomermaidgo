@@ -15,6 +15,9 @@ The supported range of Mermaid syntax. Anything not listed in a "Supported" tabl
 - `WithLinks` makes nodes of diagrams drawn with the layered layout (flowchart, state, class, entity relationship,
   requirement, C4, use case, agent flow) links without `click` lines in the source; an address from the call replaces
   a `click` link of the same node (COM-010, ADR 0017).
+- A label line in one style throughout (bold or italic) is centred in its field like a plain line; bold and italic
+  text is measured with the files from `WithStyledFonts` (`-font-bold`, `-font-italic`), else as the regular style
+  plus 6% for bold (COM-011).
 
 ### Mermaid configuration
 

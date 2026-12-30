@@ -44,45 +44,33 @@
 <g fill="#1b1f24" text-anchor="middle">
 <text x="123.66" y="21.6">System zarządzania jakością w</text>
 <text x="123.66" y="41.6">otoczeniu</text>
-</g>
-<text x="199.48" y="97.6" font-weight="bold" fill="#1b1f24">Pracownik</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="239.5" y="97.6" font-weight="bold">Pracownik</text>
 <text x="239.5" y="117.6">[Person]</text>
 <text x="239.5" y="137.6">Czyta procedury i</text>
 <text x="239.5" y="157.6">potwierdza zapoznanie</text>
-</g>
-<text x="494.49" y="97.6" font-weight="bold" fill="#1b1f24">Audytor zewnętrzny</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="570.5" y="97.6" font-weight="bold">Audytor zewnętrzny</text>
 <text x="570.5" y="117.6">[Person]</text>
 <text x="570.5" y="137.6">Przegląda zapisy podczas</text>
 <text x="570.5" y="157.6">audytu</text>
 <text x="148.09" y="335.6">Wytwórca wyrobów medycznych</text>
 <text x="148.09" y="355.6">[ENTERPRISE]</text>
-</g>
-<text x="346.69" y="439.6" font-weight="bold" fill="#1b1f24">System jakości</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="404.5" y="439.6" font-weight="bold">System jakości</text>
 <text x="404.5" y="459.6">[Software System]</text>
 <text x="404.5" y="479.6">Dokumenty, zapisy,</text>
 <text x="404.5" y="499.6">szkolenia, działania</text>
 <text x="404.5" y="519.6">korygujące</text>
 <text x="99.63" y="721.6">Infrastruktura</text>
 <text x="99.63" y="741.6">[SYSTEM]</text>
-</g>
-<text x="107.59" y="815.6" font-weight="bold" fill="#1b1f24">Baza danych</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="156.5" y="815.6" font-weight="bold">Baza danych</text>
 <text x="156.5" y="835.6">[Software System]</text>
 <text x="156.5" y="855.6">Zapisy i ich historia</text>
-</g>
-<text x="367.71" y="808.6" font-weight="bold" fill="#1b1f24">Poczta</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="393.5" y="808.6" font-weight="bold">Poczta</text>
 <text x="393.5" y="828.6">[Software System]</text>
 <text x="393.5" y="848.6">Powiadomienia</text>
 <text x="218.5" y="675.6">Zapisuje</text>
 <text x="420.5" y="613.6">Wysyła powiadomienia</text>
 <text x="420.5" y="633.6">[SMTP]</text>
-</g>
-<text x="512.05" y="1047.6" font-weight="bold" fill="#1b1f24">ERP</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="528.5" y="1047.6" font-weight="bold">ERP</text>
 <text x="528.5" y="1067.6">[Software System]</text>
 <text x="528.5" y="1087.6">Partie, dostawcy,</text>
 <text x="528.5" y="1107.6">zamówienia</text>

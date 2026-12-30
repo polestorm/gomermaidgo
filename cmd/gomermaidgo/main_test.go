@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/polestorm/gomermaidgo/fonts"
 )
 
 // start uruchamia program z argumentami i zwraca wyjścia.
@@ -236,5 +238,34 @@ func TestClassesFlag(t *testing.T) {
 	}
 	if strings.Contains(plain, "class=") || !strings.Contains(with, `class="pie-slice"`) {
 		t.Errorf("-classes should add class attributes, and only with the flag")
+	}
+}
+
+// REQ: COM-011
+// -font-bold and -font-italic measure emphasis with the files of the styles, like WithStyledFonts.
+func TestStyledFontFlags(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string][]byte{"r.ttf": fonts.Arimo(), "b.ttf": fonts.ArimoBold(), "i.ttf": fonts.ArimoItalic()}
+	for name, data := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	src := "flowchart LR\nA[\"<b>Pogrubiony napis</b>\"] --> B[\"<i>pochylony</i> i zwykły\"]"
+	args := []string{"-font", filepath.Join(dir, "r.ttf"), "-family", fonts.DefaultFamily}
+	plain, _, err := start(t, src, args...)
+	styled, _, err2 := start(t, src, append(args, "-font-bold", filepath.Join(dir, "b.ttf"), "-font-italic", filepath.Join(dir, "i.ttf"))...)
+	builtin, _, err3 := start(t, src)
+	if err != nil || err2 != nil || err3 != nil {
+		t.Fatal(err, err2, err3)
+	}
+	if styled == plain {
+		t.Errorf("-font-bold and -font-italic should change the measure of emphasis")
+	}
+	if styled != builtin {
+		t.Errorf("the files of the built-in typeface should give the built-in drawing")
+	}
+	if _, _, err := start(t, src, "-font-bold", filepath.Join(dir, "b.ttf")); err == nil {
+		t.Errorf("-font-bold without -font: want an error")
 	}
 }

@@ -551,7 +551,7 @@ func build(source string, opts []Option) (*scene.Scene, *font.Face, error) {
 	if face != nil && emojiFace() != nil {
 		styled := defaultStyled()
 		if c.fontData != nil {
-			styled, _ = styledMeasure(c.boldData, c.italicData)
+			styled, _ = styledMeasure(c.boldData, c.italicData, measure)
 		}
 		splitFallback(sc, face, emojiFace(), styled)
 	}
@@ -684,7 +684,7 @@ func buildScene(source string, opts []Option) (*scene.Scene, *font.Face, error) 
 		var styled func(string, float64, bool, bool) float64
 		if face != nil && face == defaultFace() {
 			styled = defaultStyled()
-		} else if styled, err = styledMeasure(c.boldData, c.italicData); err != nil {
+		} else if styled, err = styledMeasure(c.boldData, c.italicData, measure); err != nil {
 			return nil, nil, err
 		}
 		return layered.Layout(g, layered.Options{Measure: measure, MeasureStyled: styled, FontSize: c.fontSize, FontFamily: c.fontFamily, Background: c.background, Colors: c.colors, Shadows: c.shadows, CurvedEdges: c.curved, NoWrap: c.wrap.off, WrapWidth: c.wrap.width, Fit: fitMode(c, source), FitRatio: c.fitRatio, Fold: foldMode(c, source), FoldType: foldType(c, source), FoldChains: foldChains(c, source), FoldRanks: foldRanks(c, source), Compact: compact(c, source)}), face, nil
@@ -699,12 +699,14 @@ func buildScene(source string, opts []Option) (*scene.Scene, *font.Face, error) 
 
 // defaultStyled mierzy odmianami kroju dołączonego; pliki są czytane raz na proces.
 var defaultStyled = sync.OnceValue(func() func(string, float64, bool, bool) float64 {
-	m, _ := styledMeasure(fontdata.ArimoBold, fontdata.ArimoItalic)
+	m, _ := styledMeasure(fontdata.ArimoBold, fontdata.ArimoItalic, nil)
 	return m
 })
 
-// styledMeasure buduje miarę wyróżnień z plików odmian kroju; nil, gdy nie podano żadnego.
-func styledMeasure(bold, italic []byte) (func(string, float64, bool, bool) float64, error) {
+// styledMeasure builds the measure of emphasis from the files of the styles; nil when neither is
+// given. A style without a file is measured like WithStyledFonts says: bold with the regular measure
+// plus 6%, italic with the regular measure.
+func styledMeasure(bold, italic []byte, regular func(string, float64) float64) (func(string, float64, bool, bool) float64, error) {
 	if bold == nil && italic == nil {
 		return nil, nil
 	}
@@ -722,11 +724,20 @@ func styledMeasure(bold, italic []byte) (func(string, float64, bool, bool) float
 	}
 	return func(text string, size float64, isBold, isItalic bool) float64 {
 		f := faces[1]
-		if isBold || f == nil {
+		if isBold {
 			f = faces[0]
 		}
+		if f == nil && regular != nil {
+			if isBold {
+				return regular(text, size) * 1.06
+			}
+			return regular(text, size)
+		}
 		if f == nil {
-			f = faces[1]
+			f = faces[0]
+			if f == nil {
+				f = faces[1]
+			}
 		}
 		w, _ := f.TextWidth(text, size)
 		return w

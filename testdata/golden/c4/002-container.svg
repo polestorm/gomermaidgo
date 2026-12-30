@@ -36,35 +36,27 @@
 <rect x="151.5" y="686" width="201" height="64"/>
 </g>
 <rect x="16" y="858" width="188" height="64" fill="#f6f8fa" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="302.99" y="27.6" font-weight="bold" fill="#1b1f24">Użytkownik</text>
 <g fill="#1b1f24" text-anchor="middle">
+<text x="347" y="27.6" font-weight="bold">Użytkownik</text>
 <text x="347" y="47.6">[Person]</text>
 <text x="65.35" y="197.6">System jakości</text>
 <text x="65.35" y="217.6">[CONTAINER]</text>
-</g>
-<text x="311.87" y="277.6" font-weight="bold" fill="#1b1f24">Aplikacja</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="347" y="277.6" font-weight="bold">Aplikacja</text>
 <text x="347" y="297.6">[Container: Go, HTMX]</text>
 <text x="347" y="317.6">Formularze i przeglądy</text>
-</g>
-<text x="89.65" y="512.6" font-weight="bold" fill="#1b1f24">Kolejka zadań</text>
-<text x="143" y="532.6" text-anchor="middle" fill="#1b1f24">[Container: tabela w bazie]</text>
-<text x="488.32" y="509.6" font-weight="bold" fill="#1b1f24">Baza</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="143" y="512.6" font-weight="bold">Kolejka zadań</text>
+<text x="143" y="532.6">[Container: tabela w bazie]</text>
+<text x="507" y="509.6" font-weight="bold">Baza</text>
 <text x="507" y="529.6">[Container: PostgreSQL]</text>
 <text x="507" y="549.6">Dokumenty i zapisy</text>
-</g>
-<text x="198.65" y="713.6" font-weight="bold" fill="#1b1f24">Renderer PDF</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="252" y="713.6" font-weight="bold">Renderer PDF</text>
 <text x="252" y="733.6">[Container: gopdfgo]</text>
 <text x="507" y="411.6">Czyta i zapisuje</text>
 <text x="507" y="431.6">[SQL]</text>
 <text x="225" y="387.6">Zleca</text>
 <text x="175" y="631.6">Uruchamia</text>
 <text x="328" y="522.6">Zwraca plik</text>
-</g>
-<text x="55.76" y="885.6" font-weight="bold" fill="#1b1f24">Serwer poczty</text>
-<g fill="#1b1f24" text-anchor="middle">
+<text x="110" y="885.6" font-weight="bold">Serwer poczty</text>
 <text x="110" y="905.6">[Container: SMTP]</text>
 <text x="347" y="115.6">Pracuje w przeglądarce</text>
 <text x="347" y="135.6">[HTTPS]</text>

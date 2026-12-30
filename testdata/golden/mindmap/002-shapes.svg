@@ -30,9 +30,9 @@
 <g fill="#1b1f24">
 <text x="362.99" y="152.6" font-weight="bold">Prawdopodobieństwo</text>
 <text x="531.45" y="152.6">i</text>
-<text x="418.32" y="172.6" font-style="italic">ciężkość</text>
 </g>
 <g fill="#1b1f24" text-anchor="middle">
+<text x="449" y="172.6" font-style="italic">ciężkość</text>
 <text x="423" y="216.6">Poziom ryzyka</text>
 <text x="236" y="280.6">Kontrola</text>
 <text x="441.5" y="260.6">Środki nadzoru:</text>

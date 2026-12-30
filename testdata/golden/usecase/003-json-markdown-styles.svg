@@ -51,9 +51,9 @@
 <text x="10" y="333.6">Wymaga</text>
 <text x="77.57" y="333.6" font-weight="bold">podpisu</text>
 </g>
-<text x="324.7" y="176.6" text-anchor="middle" fill="#1b1f24">Rejestr dokumentów</text>
-<text x="386.89" y="234.6" font-weight="bold" fill="#1b1f24">Zatwierdź</text>
 <g fill="#1b1f24" text-anchor="middle">
+<text x="324.7" y="176.6">Rejestr dokumentów</text>
+<text x="423.78" y="234.6" font-weight="bold">Zatwierdź</text>
 <text x="423.78" y="254.6">dokument</text>
 <text x="423.78" y="352.6">Wycofaj wersję</text>
 <text x="423.78" y="452.6">Kopia &quot;PDF&quot; (archiwum)</text>

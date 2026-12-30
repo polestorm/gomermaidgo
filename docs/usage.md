@@ -41,6 +41,11 @@ svg, err := mermaid.Render(source,
 gomermaidgo -font NotoSans-Regular.ttf -family "Noto Sans" -o diagram.svg diagram.mmd
 ```
 
+Bold and italic text (`<b>`, `**…**` in Markdown strings) is measured with the files of those styles when they are
+given (`mermaid.WithStyledFonts`, the `-font-bold` and `-font-italic` flags); without them bold text is taken as the
+regular style plus 6%, which can differ from the real bold by a few pixels. A variable font is read at its default
+instance: for its bold, pass a static file of the bold instance with `-font-bold`.
+
 The font must have TrueType outlines (`glyf`); fonts with CFF outlines and font collections (`.ttc`) are not read.
 A drawing uses one text font: for Japanese, Chinese or Korean pass a font that has those characters (see
 [scripts and symbols](gallery/scripts.md)).

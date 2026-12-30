@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The `-font-bold` and `-font-italic` flags give the files of the bold and italic styles of the `-font` typeface, like
+  `mermaid.WithStyledFonts`; without them bold text is measured as the regular style plus 6% (COM-011).
+
+### Fixed
+
+- A label line set in one style throughout (all bold or all italic) is anchored in the middle of its field, like a
+  plain line. It was placed from its left edge, so a viewer that drew the style narrower than measured moved it to
+  the left of its link underline (COM-011). With the built-in fonts the drawing looks the same.
+- With `WithStyledFonts(bold, nil)`, italic text was measured with the bold file; it is now measured with the regular
+  style, as documented.
+
 ## v0.3.3 — 2026-12-16
 
 Fuzzed for 72 core hours without a failure (`mermaid`, `pdf` and `png` 24 core hours each), see

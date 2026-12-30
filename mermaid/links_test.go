@@ -1,10 +1,12 @@
 package mermaid
 
 import (
+	"math"
 	"regexp"
 	"strings"
 	"testing"
 
+	"github.com/polestorm/gomermaidgo/fonts"
 	"github.com/polestorm/gomermaidgo/internal/bridge"
 	"github.com/polestorm/gomermaidgo/internal/scene"
 )
@@ -174,5 +176,37 @@ func TestWithLinks(t *testing.T) {
 	none, _ := Render(src, WithLinks(func(string) string { return "" }))
 	if string(plain) != string(none) {
 		t.Error("WithLinks returning nothing changed the drawing")
+	}
+}
+
+// REQ: COM-011
+// A line set in one style throughout is anchored in the middle of its field like a plain line, so a
+// viewer that draws the style narrower or wider than measured keeps the text centred over its underline.
+func TestOneStyleLineIsCentred(t *testing.T) {
+	for _, src := range []string{
+		"flowchart TB\na[\"<b>GoSqlDiffGo</b>\"]\nclick a \"https://example.com\"",
+		"flowchart TB\na[\"<i>GoSqlDiffGo</i>\"]\nclick a \"https://example.com\"",
+		"mindmap\n  root\n    \"`*GoSqlDiffGo*`\"",
+	} {
+		sc, _, err := build(src, []Option{WithFont(fonts.Arimo()), WithFontFamily(fonts.DefaultFamily)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		markLinks(sc)
+		var styled *scene.Item
+		for k := range sc.Items {
+			if it := &sc.Items[k]; it.Kind == scene.Text && (it.Bold || it.Italic) {
+				styled = it
+			}
+		}
+		if styled == nil || styled.Anchor != "middle" {
+			t.Errorf("%q: the styled line should be anchored in the middle: %+v", src, styled)
+			continue
+		}
+		for _, it := range sc.Items {
+			if it.Role == "link-underline" && math.Abs((it.X+it.X2)/2-styled.X) > 0.01 {
+				t.Errorf("%q: underline %v–%v is not centred on %v", src, it.X, it.X2, styled.X)
+			}
+		}
 	}
 }

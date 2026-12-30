@@ -70,7 +70,7 @@ func parse(args []string, stderr io.Writer) (*job, error) {
 	fs := flag.NewFlagSet("gomermaidgo", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	j := &job{}
-	var fontPath, family, background, input, themeName string
+	var fontPath, boldPath, italicPath, family, background, input, themeName string
 	var size float64
 	var colors, shadows, curved, emojiText, classes bool
 	var fitMode, foldMode, foldType, foldChains, foldRanks, compact string
@@ -89,6 +89,8 @@ func parse(args []string, stderr io.Writer) (*job, error) {
 	fs.BoolVar(&j.quiet, "q", false, "no notes or warnings on stderr")
 	fs.BoolVar(&j.quiet, "quiet", false, "same as -q")
 	fs.StringVar(&fontPath, "font", "", "font file (TTF/OTF) used to measure text")
+	fs.StringVar(&boldPath, "font-bold", "", "file of the bold style of the -font typeface, used to measure bold text (default: regular width plus 6%)")
+	fs.StringVar(&italicPath, "font-italic", "", "file of the italic style of the -font typeface, used to measure italic text (default: regular width)")
 	fs.StringVar(&family, "family", "", "font-family written to the SVG")
 	fs.Float64Var(&size, "size", 16, "font size in px")
 	fs.BoolVar(&colors, "colors", false, "colour participants and nodes")
@@ -221,6 +223,22 @@ func parse(args []string, stderr io.Writer) (*job, error) {
 			return nil, err
 		}
 		j.opts = append(j.opts, mermaid.WithFont(data))
+	} else if boldPath != "" || italicPath != "" {
+		return nil, fmt.Errorf("-font-bold and -font-italic need -font")
+	}
+	if boldPath != "" || italicPath != "" {
+		var styles [2][]byte
+		for k, path := range []string{boldPath, italicPath} {
+			if path == "" {
+				continue
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return nil, err
+			}
+			styles[k] = data
+		}
+		j.opts = append(j.opts, mermaid.WithStyledFonts(styles[0], styles[1]))
 	}
 	if family != "" {
 		j.opts = append(j.opts, mermaid.WithFontFamily(family))

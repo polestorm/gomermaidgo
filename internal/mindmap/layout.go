@@ -317,8 +317,16 @@ func (l *layouter) draw(b *branch, root bool) {
 			continue
 		}
 		// Linia z wyróżnieniami: fragmenty w różnych stylach stoją jeden za drugim.
+		segs := graph.Segments(s)
+		if len(segs) == 1 {
+			// One style for the whole line: anchored in the middle, like a plain line.
+			r := segs[0]
+			l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: "node-label", X: cx, Y: y, W: l.run(r.Text, r.Bold), H: l.lh,
+				Text: strings.TrimSpace(r.Text), Anchor: "middle", Bold: r.Bold, Italic: r.Italic, Fill: colorText})
+			continue
+		}
 		x := cx - l.width(s)/2
-		for _, r := range graph.Segments(s) {
+		for _, r := range segs {
 			w := l.run(r.Text, r.Bold)
 			l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: "node-label", X: x, Y: y, W: w, H: l.lh,
 				Text: strings.TrimRight(r.Text, " \t"), Anchor: "start", Bold: r.Bold, Italic: r.Italic, Fill: colorText})
