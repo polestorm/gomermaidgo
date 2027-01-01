@@ -15,6 +15,7 @@ given both as wall-clock time and as core hours (processes × wall-clock time); 
 | v0.3.1 | 2026-12-14 | library code of `3558825` | 48.3 core hours on `3558825`: `mermaid` 24 core hours without a failure; `pdf` and `png` stopped after 11.6 and 12.7 core hours, each on a slow input (known limit, owner's decision to release) |
 | v0.3.2 | 2026-12-16 | library code of `43d28c7` | 72 core hours on `43d28c7`: `mermaid`, `pdf` and `png` 24 core hours each (7 h 12 min × 6 processes on pgx2, counted × 10/18) without a failure |
 | v0.3.3 | 2026-12-16 | library code of `32875b1` | 72 core hours on `32875b1`: `mermaid`, `pdf` and `png` 24 core hours each (7 h 12 min × 6 processes on pgx1, counted × 10/18) without a failure |
+| v0.3.4 | 2027-01-01 | library code of `9738ff0` | 72 core hours on `9738ff0`: `mermaid`, `pdf` and `png` 24 core hours each (9 h × 5 processes on P16, counted × 8/15) without a failure |
 
 ## Fuzzing
 
@@ -437,3 +438,18 @@ each (24 core hours per fuzzer).
 | `png` `FuzzRender` | 14:55–22:07 | 24.0 | 349,544,231 | 5,989 | PASS |
 
 72 core hours, 2,701,649,505 executions, no failure. No new seeds. The job's fuzz cache was removed.
+
+### 2026-12-31, `9738ff0`, P16
+
+Campaign for the centred one-style label lines and the `-font-bold` and `-font-italic` flags (COM-011), the
+candidate for v0.3.4, submitted with `fuzzboard submit`. P16 (linux/amd64, i9-13980HX), go1.27.5, start 2026-12-31
+18:21, 5 processes per fuzzer (15 in total, so core hours are wall-clock × 5 × 8/15), planned 9 h wall-clock each
+(24 core hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 18:21–03:21 | 24.0 | 775,255,932 | 7,632 | PASS |
+| `pdf` `FuzzRender` | 18:21–03:21 | 24.0 | 180,883,088 | 6,033 | PASS |
+| `png` `FuzzRender` | 18:21–03:21 | 24.0 | 86,219,756 | 4,836 | PASS |
+
+72 core hours, 1,042,358,776 executions, no failure. No new seeds. The job's fuzz cache was removed.
