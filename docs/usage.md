@@ -166,6 +166,19 @@ svg, err := mermaid.Render(source, mermaid.WithLinks(func(id string) string {
 }))
 ```
 
+In a railroad diagram `WithLinks` gets the name of each non-terminal, so a rectangle can lead to the rule that
+defines it. `WithAnchors` gives the name of each rule an `id`, which such an address can point at; as several
+drawings may share a page, the caller adds a prefix. An id must start with an ASCII letter or `_` and contain only
+ASCII letters, digits, `-`, `_` and `.`; other ids, and a repeated one, are left out. `WithLinkStyle` changes the
+colour of linked labels and can leave out the underline:
+
+```go
+svg, err := mermaid.Render(grammar,
+	mermaid.WithLinks(func(name string) string { return "#grammar-" + name }),
+	mermaid.WithAnchors(func(name string) string { return "grammar-" + name }),
+	mermaid.WithLinkStyle(mermaid.LinkStyle{Color: "#0842a0", NoUnderline: true}))
+```
+
 The other exception is a `clipPath` (in `defs`, applied through `g`) on a transparent background:
 lines under edge labels and frame titles are cut out, so a label sits on whatever the drawing is placed on instead
 of a white patch. With a background colour the label backing is painted in that colour and the clip is not used. Elements that share a stroke, fill or text colour

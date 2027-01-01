@@ -89,6 +89,8 @@ type config struct {
 	classes    bool
 	emojiText  bool
 	links      func(id string) string
+	anchors    func(name string) string
+	linkStyle  LinkStyle
 	fitMode    string  // "", "auto", "on", "off"
 	fitRatio   float64 // próg proporcji dla trybu auto; 0 oznacza 2
 	foldMode   string  // "", "auto", "off"
@@ -163,8 +165,32 @@ func WithEmojiText() Option { return func(c *config) { c.emojiText = true } }
 // schemes http, https and mailto are kept; other addresses are dropped. A linked node looks like a link:
 // its label (the name of an entity or class) is blue and underlined, unless the author set a text color.
 // The option applies to diagrams drawn with the layered layout (flowchart, state, class, entity
-// relationship, requirement, C4, use case, agent flow) and does not affect PDF and PNG, which have no links.
+// relationship, requirement, C4, use case, agent flow). In railroad diagrams the function receives the
+// name of a non-terminal (the rectangles) and makes it a link to the rule that defines it; terminals and
+// special sequences are never links. The option does not affect PDF and PNG, which have no links.
 func WithLinks(f func(id string) string) Option { return func(c *config) { c.links = f } }
+
+// WithAnchors gives elements an id in SVG, so that an address ending in #id can point at them on a page
+// that embeds the drawing. The function receives the name of a rule of a railroad diagram and returns the
+// id of the rule's name, or "" for none; as several drawings may stand on one page, the caller chooses a
+// prefix. An id is kept only if it starts with a letter or "_" and has nothing but letters, digits and
+// "-", "_", "." of ASCII, and only the first rule with a given id gets it. Without the option, and when the
+// function returns no id, the SVG is unchanged. PDF and PNG have no ids.
+func WithAnchors(f func(name string) string) Option { return func(c *config) { c.anchors = f } }
+
+// LinkStyle is the look of the label of a linked node (WithLinkStyle). An empty field keeps the default.
+type LinkStyle struct {
+	Color       string // label colour on a light field; default #0b57d0
+	DarkColor   string // label colour on a dark field (a dark theme); default #8ab4f8
+	NoUnderline bool   // leave out the line under the label
+}
+
+// WithLinkStyle sets the look of the labels of linked nodes in SVG, from WithLinks or from click lines.
+// A colour is a CSS colour (#rgb, #rrggbb, rgb(), a name); an invalid one keeps the default. As with the
+// default colour, a label keeps the colour the author gave it, and the colour is not used where it would
+// have too little contrast with the field. Without the option linked labels are blue and underlined
+// (ADR 0015).
+func WithLinkStyle(s LinkStyle) Option { return func(c *config) { c.linkStyle = s } }
 
 // Fit-to-page modes (WithFit).
 const (
@@ -324,7 +350,7 @@ func Check(source string) error {
 	}
 	for _, t := range moreTypes {
 		if t.name == kind {
-			_, err = t.scene(source, layoutOptions{Measure: font.ApproxTextWidth, FontSize: 16})
+			_, err = t.scene(source, layoutOptions{Measure: font.ApproxTextWidth, FontSize: 16}, linkOptions{})
 			return err
 		}
 	}
@@ -602,7 +628,8 @@ func buildScene(source string, opts []Option) (*scene.Scene, *font.Face, error) 
 	}
 	for _, t := range moreTypes {
 		if t.name == kind {
-			sc, err := t.scene(source, layoutOptions{Measure: measure, FontSize: c.fontSize, FontFamily: c.fontFamily, Background: c.background, Colors: c.colors, Shadows: c.shadows})
+			sc, err := t.scene(source, layoutOptions{Measure: measure, FontSize: c.fontSize, FontFamily: c.fontFamily, Background: c.background, Colors: c.colors, Shadows: c.shadows},
+				linkOptions{Links: safeLinks(c.links), Anchors: safeAnchors(c.anchors)})
 			return sc, face, err
 		}
 	}
@@ -754,7 +781,7 @@ func Render(source string, opts ...Option) ([]byte, error) {
 	for _, o := range opts {
 		o(&c)
 	}
-	markLinks(sc)
+	markLinks(sc, c.linkStyle)
 	if !c.emojiText {
 		outlineFallback(sc)
 	}

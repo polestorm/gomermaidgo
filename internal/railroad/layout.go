@@ -14,6 +14,11 @@ type Options struct {
 	Background string
 	Colors     bool // terminale i nieterminale w różnych tonach
 	Shadows    bool // cień pod polami
+	// Links returns the address of a non-terminal by its name, "" for none; nil: no links. The caller
+	// checks the address. Terminals and special sequences are never links.
+	Links func(name string) string
+	// Anchors returns the id of the name of a rule, "" for none; nil: no ids. The caller checks the id.
+	Anchors func(name string) string
 }
 
 const (
@@ -154,8 +159,15 @@ func (l *layouter) draw(n *Node, x, y float64) {
 			l.sc.Add(scene.Item{Kind: scene.Rect, Layer: scene.LayerShape, Role: role, X: x, Y: y - l.h/2, W: b.w, H: l.h, RX: rx,
 				Fill: fill, Stroke: colorTrack, StrokeWidth: 1.5})
 		}
+		link := 0
+		if n.Kind == NonTerminal && l.o.Links != nil {
+			if href := l.o.Links(n.Text); href != "" {
+				l.sc.Links = append(l.sc.Links, scene.Link{Box: scene.Box{X0: x, Y0: y - l.h/2, X1: x + b.w, Y1: y + l.h/2}, Href: href})
+				link = len(l.sc.Links)
+			}
+		}
 		l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: role + "-label", X: x + b.w/2, Y: y + 0.35*l.fs, W: l.o.Measure(n.Text, l.fs), H: l.fs * 1.25,
-			Text: n.Text, Anchor: "middle", Italic: n.Kind == Special, Bold: n.Kind == NonTerminal && false, Fill: colorText})
+			Text: n.Text, Anchor: "middle", Italic: n.Kind == Special, Bold: n.Kind == NonTerminal && false, Fill: colorText, Link: link})
 	case Skip:
 	case Sequence:
 		cx := x
@@ -245,8 +257,12 @@ func Layout(d *Diagram, o Options) *scene.Scene {
 		if i > 0 {
 			y += l.u(24)
 		}
+		id := ""
+		if o.Anchors != nil {
+			id = o.Anchors(r.Name)
+		}
 		l.sc.Add(scene.Item{Kind: scene.Text, Layer: scene.LayerLabel, Role: "railroad-rule", X: 0, Y: y + lh/2 + 0.35*fs, W: o.Measure(r.Name, fs), H: lh,
-			Text: r.Name, Anchor: "start", Bold: true, Fill: colorText})
+			Text: r.Name, Anchor: "start", Bold: true, Fill: colorText, ID: id})
 		y += lh + l.u(6)
 		b := l.size(r.Expr)
 		base := y + b.up

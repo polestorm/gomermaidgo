@@ -18,6 +18,9 @@ The supported range of Mermaid syntax. Anything not listed in a "Supported" tabl
 - A label line in one style throughout (bold or italic) is centred in its field like a plain line; bold and italic
   text is measured with the files from `WithStyledFonts` (`-font-bold`, `-font-italic`), else as the regular style
   plus 6% for bold (COM-011).
+- In railroad diagrams `WithLinks` makes non-terminals links (it gets their names); terminals and special sequences
+  are not links (COM-012). `WithAnchors` gives the name of each rule an id for `#id` addresses (COM-013).
+  `WithLinkStyle` sets the colour of linked labels and can leave out the underline (COM-014, ADR 0021).
 
 ### Mermaid configuration
 

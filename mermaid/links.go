@@ -2,7 +2,10 @@ package mermaid
 
 import (
 	"math"
+	"strings"
 
+	"github.com/polestorm/gomermaidgo/internal/csscolor"
+	"github.com/polestorm/gomermaidgo/internal/graph"
 	"github.com/polestorm/gomermaidgo/internal/scene"
 )
 
@@ -17,9 +20,17 @@ const (
 // miałby za mały kontrast; podkreślenie jest zawsze. Podkreślenie to zwykła linia, a nie
 // text-decoration: rysuje je każdy program i biegnie bez przerw pod napisem złożonym z odcinków.
 // Wywoływane tylko dla SVG, bo PDF i PNG nie mają odsyłaczy.
-func markLinks(sc *scene.Scene) {
+// WithLinkStyle zmienia kolory i zostawia podkreślenie albo je pomija; bez opcji wygląd jest jak wyżej.
+func markLinks(sc *scene.Scene, style LinkStyle) {
 	if len(sc.Links) == 0 {
 		return
+	}
+	dark, light := linkColor, linkColorLight
+	if csscolor.Valid(style.Color) {
+		dark = strings.TrimSpace(style.Color)
+	}
+	if csscolor.Valid(style.DarkColor) {
+		light = strings.TrimSpace(style.DarkColor)
 	}
 	page := sc.Background
 	if page == "" {
@@ -39,13 +50,16 @@ func markLinks(sc *scene.Scene) {
 			continue
 		}
 		if !sc.Links[it.Link-1].KeepColor {
-			color := linkColor
+			color := dark
 			if luminance(it.Fill) > 0.4 {
-				color = linkColorLight // jasny podpis: motyw ciemny
+				color = light // jasny podpis: motyw ciemny
 			}
 			if contrast(color, fillUnder(sc, order[:at], *it, page)) >= 4.5 {
 				it.Fill = color
 			}
+		}
+		if style.NoUnderline {
+			continue
 		}
 		b := it.Bounds()
 		key := row{it.Link, it.Y}
@@ -63,4 +77,52 @@ func markLinks(sc *scene.Scene) {
 			X: b.X0, Y: y, X2: b.X1, Y2: y, Stroke: it.Fill, StrokeWidth: size / 16})
 	}
 	sc.Items = append(sc.Items, under...)
+}
+
+// safeLinks wraps the function of WithLinks for the diagrams drawn straight to a scene: an address is kept
+// only if it passes the same check as a click line (graph.SafeHref). nil stays nil.
+func safeLinks(f func(string) string) func(string) string {
+	if f == nil {
+		return nil
+	}
+	return func(name string) string {
+		if href := f(name); href != "" && graph.SafeHref(href) {
+			return href
+		}
+		return ""
+	}
+}
+
+// safeAnchors wraps the function of WithAnchors: an id is kept if it is a valid, plain id (see WithAnchors)
+// not given before in the same drawing. Each call of build gets a fresh wrapper, so the set of ids is per
+// drawing. nil stays nil.
+func safeAnchors(f func(string) string) func(string) string {
+	if f == nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	return func(name string) string {
+		id := f(name)
+		if !plainID(id) || seen[id] {
+			return ""
+		}
+		seen[id] = true
+		return id
+	}
+}
+
+// plainID says whether id starts with an ASCII letter or "_" and has only ASCII letters, digits, "-", "_"
+// and ".": valid as an XML name and as an HTML id, and written in an address without escaping.
+func plainID(id string) bool {
+	if id == "" {
+		return false
+	}
+	for i := 0; i < len(id); i++ {
+		c := id[i]
+		letter := c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_'
+		if !letter && (i == 0 || !(c >= '0' && c <= '9' || c == '-' || c == '.')) {
+			return false
+		}
+	}
+	return true
 }

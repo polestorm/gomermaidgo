@@ -80,6 +80,9 @@ type Item struct {
 	// Link to numer odsyłacza w Scene.Links liczony od 1, gdy tekst jest podpisem pola z odsyłaczem;
 	// 0 = zwykły element. Po nim podpis dostaje w SVG wygląd odsyłacza.
 	Link int
+	// ID is the id attribute of a text in SVG, the target of an address ending in #ID (mermaid.WithAnchors);
+	// empty for none. PDF and PNG leave it out.
+	ID string
 }
 
 // Scene to cały rysunek.
@@ -690,6 +693,7 @@ func (s *Scene) SVG() []byte {
 			b.WriteString("/>\n")
 		case Text:
 			b.WriteString("<text")
+			attr(&b, "id", it.ID)
 			s.class(&b, it.Role)
 			attr(&b, "x", num(it.X))
 			attr(&b, "y", num(it.Y))

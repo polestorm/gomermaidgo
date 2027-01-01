@@ -110,7 +110,7 @@ func TestLinkLookTables(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		markLinks(sc)
+		markLinks(sc, LinkStyle{})
 		var heads, underlines int
 		for _, it := range sc.Items {
 			switch {
@@ -192,7 +192,7 @@ func TestOneStyleLineIsCentred(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		markLinks(sc)
+		markLinks(sc, LinkStyle{})
 		var styled *scene.Item
 		for k := range sc.Items {
 			if it := &sc.Items[k]; it.Kind == scene.Text && (it.Bold || it.Italic) {

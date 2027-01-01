@@ -80,3 +80,24 @@ func Parse(s string) (r, g, b float64, ok bool) {
 	}
 	return 0, 0, 0, true
 }
+
+// Valid says whether s is a colour Parse reads exactly: #rgb, #rrggbb, rgb(r, g, b) with whole numbers, or a
+// CSS name. An unknown name, which Parse reads as black, is not valid, nor are "none" and "transparent".
+func Valid(s string) bool {
+	s = strings.ToLower(strings.TrimSpace(s))
+	switch {
+	case strings.HasPrefix(s, "#") && (len(s) == 7 || len(s) == 4):
+		_, err := strconv.ParseUint(s[1:], 16, 32)
+		return err == nil
+	case strings.HasPrefix(s, "rgb(") && strings.HasSuffix(s, ")"):
+		parts := strings.Split(s[4:len(s)-1], ",")
+		for _, p := range parts {
+			if _, err := strconv.Atoi(strings.TrimSpace(p)); err != nil {
+				return false
+			}
+		}
+		return len(parts) == 3
+	}
+	_, found := named[s]
+	return found
+}

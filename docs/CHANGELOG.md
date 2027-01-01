@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Links in railroad diagrams: `WithLinks` gets the name of each non-terminal and makes it a link; terminals and
+  special sequences stay plain (COM-012).
+- `mermaid.WithAnchors`: an `id` on the name of each rule of a railroad diagram, for `#id` addresses (COM-013).
+- `mermaid.WithLinkStyle`: the colour of linked labels, on a light and on a dark field, and whether they are
+  underlined (COM-014, ADR 0021).
+
+Without these options every drawing is the same as in v0.3.4.
+
 ## v0.3.4 — 2027-01-01
 
 Fuzzed for 72 core hours without a failure (`mermaid`, `pdf` and `png` 24 core hours each), see
