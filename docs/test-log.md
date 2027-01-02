@@ -16,6 +16,7 @@ given both as wall-clock time and as core hours (processes × wall-clock time); 
 | v0.3.2 | 2026-12-16 | library code of `43d28c7` | 72 core hours on `43d28c7`: `mermaid`, `pdf` and `png` 24 core hours each (7 h 12 min × 6 processes on pgx2, counted × 10/18) without a failure |
 | v0.3.3 | 2026-12-16 | library code of `32875b1` | 72 core hours on `32875b1`: `mermaid`, `pdf` and `png` 24 core hours each (7 h 12 min × 6 processes on pgx1, counted × 10/18) without a failure |
 | v0.3.4 | 2027-01-01 | library code of `9738ff0` | 72 core hours on `9738ff0`: `mermaid`, `pdf` and `png` 24 core hours each (9 h × 5 processes on P16, counted × 8/15) without a failure |
+| v0.3.5 | 2027-01-02 | library code of `f3edaef` | 72 core hours on `f3edaef`: `mermaid`, `pdf` and `png` 24 core hours each (9 h × 5 processes on P16, counted × 8/15) without a failure |
 
 ## Fuzzing
 
@@ -453,3 +454,18 @@ candidate for v0.3.4, submitted with `fuzzboard submit`. P16 (linux/amd64, i9-13
 | `png` `FuzzRender` | 18:21–03:21 | 24.0 | 86,219,756 | 4,836 | PASS |
 
 72 core hours, 1,042,358,776 executions, no failure. No new seeds. The job's fuzz cache was removed.
+
+### 2027-01-01, `f3edaef`, P16
+
+Campaign for the links and anchors in railroad diagrams and `WithLinkStyle` (COM-012 to COM-014), the candidate for
+v0.3.5, submitted with `fuzzboard submit`. P16 (linux/amd64, i9-13980HX), go1.27.5, start 2027-01-01 21:16, 5
+processes per fuzzer (15 in total, so core hours are wall-clock × 5 × 8/15), planned 9 h wall-clock each (24 core
+hours per fuzzer).
+
+| Fuzzer | From–to (CET) | Core hours | Executions | New inputs | Result |
+|---|---|---|---|---|---|
+| `mermaid` `FuzzRender` | 21:16–06:16 | 24.0 | 829,199,598 | 7,657 | PASS |
+| `pdf` `FuzzRender` | 21:16–06:16 | 24.0 | 180,356,069 | 6,031 | PASS |
+| `png` `FuzzRender` | 21:16–06:16 | 24.0 | 82,455,789 | 4,915 | PASS |
+
+72 core hours, 1,092,011,456 executions, no failure. No new seeds. The job's fuzz cache was removed.
